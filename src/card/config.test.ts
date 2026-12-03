@@ -5,11 +5,28 @@ import {
   findRelatedCameras,
   listCameras,
   parseCardConfig,
+  parseEditorConfig,
   viewName,
 } from "./config";
 
 const parse = (config: Record<string, JsonValue>) =>
   parseCardConfig({ type: "custom:camera-views-card", ...config });
+
+describe("parseEditorConfig", () => {
+  it("keeps what it doesn't edit and adds no defaults", () => {
+    const written = {
+      type: "custom:camera-views-card",
+      views: ["camera.a"],
+      grid_options: { columns: 6 },
+    };
+
+    expect(parseEditorConfig(written)).toEqual({
+      type: "custom:camera-views-card",
+      views: [{ entity: "camera.a" }],
+      grid_options: { columns: 6 },
+    });
+  });
+});
 
 describe("parseCardConfig", () => {
   it("fills in the defaults and accepts entity ids as views", () => {

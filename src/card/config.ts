@@ -141,6 +141,56 @@ export const parseCardConfig = (
   config: LovelaceCardConfig
 ): CameraViewsCardConfig => create(config, cardConfigStruct);
 
+// The options the editor shows, as written: each is left out until it's set
+const editorOptionsStruct = type({
+  inset: optional(boolean()),
+  inset_position: optional(enums(INSET_POSITIONS)),
+  show_name: optional(boolean()),
+  name_position: optional(enums(NAME_POSITIONS)),
+  camera_view: optional(enums(["live", "auto"])),
+  fit_mode: optional(enums(["contain", "cover"])),
+  aspect_ratio: optional(string()),
+});
+
+export type EditorOptions = Infer<typeof editorOptionsStruct>;
+
+/** The options the editor shows, and what each is when it's left out. */
+export const EDITOR_DEFAULTS = {
+  inset: true,
+  inset_position: "top-right",
+  show_name: true,
+  name_position: "auto",
+  camera_view: "live",
+  fit_mode: "contain",
+  aspect_ratio: "16:9",
+} as const satisfies Required<EditorOptions>;
+
+const editorConfigStruct = assign(
+  type({ type: string(), views: optional(array(viewStruct)) }),
+  editorOptionsStruct
+);
+
+/**
+ * A configuration as the editor reads it: anything else it holds is kept,
+ * views written as entity ids become objects, and no defaults are added.
+ */
+export type EditorConfig = Infer<typeof editorConfigStruct>;
+
+export const parseEditorConfig = (config: LovelaceCardConfig): EditorConfig =>
+  create(config, editorConfigStruct);
+
+/** The editor's options form's values, checked, as the form can send anything. */
+export const parseEditorOptions = (value: EditorOptions): EditorOptions =>
+  create(value, editorOptionsStruct);
+
+/** One view from its sub-view's form, checked. */
+export const parseView = (value: ViewConfig): ViewConfig =>
+  create(value, viewStruct);
+
+/** Whether a view's PTZ is a mode the editor can pick, not written actions. */
+export const isPtzMode = (ptz: ViewConfig["ptz"]) =>
+  ptz === undefined || PTZ_MODES.some((mode) => mode === ptz);
+
 /** The name to show for a view. */
 export const viewName = (
   hass: HomeAssistant,

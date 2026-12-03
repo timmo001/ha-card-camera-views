@@ -65,7 +65,7 @@ import {
   type ViewConfig,
 } from "./config";
 import { CARD_TYPE } from "./const";
-import { cardConfigForm } from "./editor-form";
+import { EDITOR_TYPE, registerEditor } from "./editor";
 import { resolvePtz, type PtzCommand, type PtzController } from "./ptz";
 import { cardStyles } from "./styles";
 
@@ -214,8 +214,8 @@ export class CameraViewsCard extends LitElement {
     return { views: pick ? viewsForCamera(hass, pick) : [{ entity: "" }] };
   }
 
-  public static getConfigForm() {
-    return cardConfigForm;
+  public static getConfigElement() {
+    return document.createElement(EDITOR_TYPE);
   }
 
   public setConfig(config: LovelaceCardConfig): void {
@@ -1166,6 +1166,8 @@ export class CameraViewsCard extends LitElement {
 }
 
 export const registerCard = () => {
+  registerEditor();
+
   if (!customElements.get(CARD_TYPE)) {
     customElements.define(CARD_TYPE, CameraViewsCard);
   }
