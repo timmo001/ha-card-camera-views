@@ -121,9 +121,10 @@ const KEYS = [
 /** The gestures the help lists, with a mouse or a finger. */
 const GESTURES = [
   ["Drag", "Turn the camera in Move, or move a zoomed picture"],
-  ["Ctrl + wheel, pinch", "Zoom where you point"],
-  ["Double-click or double tap", "Zoom in there, or back out"],
-  ["Tap the picture", "Show or hide the controls"],
+  ["Pinch", "Zoom where you pinch"],
+  ["Ctrl + wheel", "Zoom where you point"],
+  ["Double-click", "Zoom in there, or back out (double tap on a phone)"],
+  ["Tap", "Show or hide the controls"],
 ] as const;
 
 /** What a press on never steers or moves the picture: the controls. */

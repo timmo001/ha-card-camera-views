@@ -332,6 +332,10 @@ export const cardStyles = css`
     font-size: var(--gw-font-size-xs);
   }
 
+  gw-popover gw-key-list[input="keys"] {
+    margin-block-end: var(--gw-space-4);
+  }
+
   /* Full screen: the stage and the players take the screen's own shape, so
      the picture is as large as the screen allows */
   ha-card.fullscreen {
