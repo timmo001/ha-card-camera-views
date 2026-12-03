@@ -8,6 +8,20 @@ import type {
 import { mockHass } from "../test-fixtures";
 import { CameraViewsCard, registerCard } from "./camera-views-card";
 
+// What browsers have and happy-dom doesn't, for Groundwork's control bar:
+// the states it keeps in its ElementInternals, and the fonts it waits for
+if (!("attachInternals" in HTMLElement.prototype)) {
+  Object.defineProperty(HTMLElement.prototype, "attachInternals", {
+    value: () => ({ states: new Set<string>() }),
+  });
+}
+
+if (!("fonts" in document) || document.fonts === undefined) {
+  Object.defineProperty(document, "fonts", {
+    value: { ready: Promise.resolve() },
+  });
+}
+
 // Stands in for the picture card, counting how often it leaves the page,
 // which is when a real one stops its stream
 class FakePlayer extends HTMLElement {
@@ -110,11 +124,27 @@ describe("CameraViewsCard", () => {
 
     expect(ratios()).toEqual(["16:9", "16:9"]);
 
-    Object.defineProperty(document, "fullscreenElement", {
-      configurable: true,
-      get: () => haCard,
-    });
-    document.dispatchEvent(new Event("fullscreenchange"));
+    // A browser tells the page the card's host is full screen, and only the
+    // card's own shadow root that it's the ha-card inside
+    const root = card.shadowRoot;
+
+    if (!root) {
+      throw new Error("The card has no shadow root");
+    }
+
+    const fullscreen = (inside: Element | null) => {
+      Object.defineProperty(document, "fullscreenElement", {
+        configurable: true,
+        get: () => (inside ? card : null),
+      });
+      Object.defineProperty(root, "fullscreenElement", {
+        configurable: true,
+        get: () => inside,
+      });
+      document.dispatchEvent(new Event("fullscreenchange"));
+    };
+
+    fullscreen(haCard ?? null);
     await card.updateComplete;
 
     const screen = `${window.innerWidth}:${window.innerHeight}`;
@@ -122,11 +152,7 @@ describe("CameraViewsCard", () => {
     expect(players(card)).toEqual(before);
     expect(ratios()).toEqual([screen, screen]);
 
-    Object.defineProperty(document, "fullscreenElement", {
-      configurable: true,
-      get: () => null,
-    });
-    document.dispatchEvent(new Event("fullscreenchange"));
+    fullscreen(null);
     await card.updateComplete;
 
     expect(ratios()).toEqual(["16:9", "16:9"]);

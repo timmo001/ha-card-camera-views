@@ -1,6 +1,7 @@
 /**
- * The styles of the camera views card: everything over the picture is
- * translucent black with white icons.
+ * The styles of the camera views card. The controls are Groundwork's, on
+ * the dashboard's theme; over the picture they're translucent black with
+ * white text and icons, set through Groundwork's own variables.
  *
  * @module
  */
@@ -10,12 +11,7 @@ export const cardStyles = css`
   :host {
     display: block;
     --cv-glass: rgb(0 0 0 / 45%);
-    --cv-glass-strong: rgb(0 0 0 / 65%);
-    --cv-glass-hover: rgb(255 255 255 / 16%);
-    --cv-glass-pressed: rgb(255 255 255 / 28%);
-    --cv-glass-border: rgb(255 255 255 / 14%);
     --cv-on-glass: #fff;
-    --cv-control: clamp(32px, 9cqw, 40px);
     --cv-pad: clamp(30px, 10cqw, 48px);
     --cv-gap: 8px;
     --cv-inset-width: clamp(96px, 28%, 256px);
@@ -36,10 +32,38 @@ export const cardStyles = css`
     outline: none;
     container-type: inline-size;
     -webkit-tap-highlight-color: transparent;
+    /* A finger scrolls the page over the picture, unless a drag steers or
+       moves the zoomed picture */
+    touch-action: pan-y;
+
+    /* Everything over the picture, Groundwork's bar, its handle and the
+       pad, is dark glass with white text, whatever the theme */
+    --gw-overlay-controls-background: var(--cv-glass);
+    --gw-overlay-controls-fill: rgb(255 255 255 / 12%);
+    --gw-color-text-strong: var(--cv-on-glass);
+    --gw-color-text-primary: var(--cv-on-glass);
+    --gw-color-text-secondary: rgb(255 255 255 / 80%);
+    --gw-color-fill-neutral-resting: transparent;
+    --gw-color-fill-neutral-hovered: rgb(255 255 255 / 16%);
+    --gw-color-fill-neutral-pressed: rgb(255 255 255 / 28%);
+    --gw-color-fill-neutral-selected: rgb(255 255 255 / 22%);
   }
 
   .stage:focus-visible {
     box-shadow: inset 0 0 0 2px var(--primary-color);
+  }
+
+  .stage.moving,
+  .stage[data-zoomed] {
+    touch-action: none;
+  }
+
+  .stage[data-movable] {
+    cursor: grab;
+  }
+
+  .stage.moving {
+    cursor: crosshair;
   }
 
   .slot {
@@ -61,11 +85,6 @@ export const cardStyles = css`
     inset: 0;
   }
 
-  /* The player, which the picture zoom scales and moves */
-  .picture {
-    transform-origin: center;
-  }
-
   .picture > * {
     display: block;
     width: 100%;
@@ -77,25 +96,6 @@ export const cardStyles = css`
     pointer-events: none;
     user-select: none;
     -webkit-user-select: none;
-  }
-
-  /* A finger scrolls the page over the picture, unless a drag steers or
-     moves the zoomed picture */
-  .stage {
-    touch-action: pan-y;
-  }
-
-  .stage.moving,
-  .stage.zoomed {
-    touch-action: none;
-  }
-
-  .stage.zoomed {
-    cursor: grab;
-  }
-
-  .stage.moving {
-    cursor: crosshair;
   }
 
   .slot.inset {
@@ -123,8 +123,9 @@ export const cardStyles = css`
     top: var(--cv-gap);
   }
 
+  /* Above the controls while they show */
   .slot.inset.bottom {
-    bottom: var(--cv-gap);
+    bottom: calc(var(--gw-overlay-controls-height, 0px) + var(--cv-gap));
   }
 
   .slot.inset.left {
@@ -133,17 +134,6 @@ export const cardStyles = css`
 
   .slot.inset.right {
     right: var(--cv-gap);
-  }
-
-  /* Above the controls while they show */
-  .controls-shown .slot.inset.bottom {
-    bottom: calc(var(--cv-control) + 3 * var(--cv-gap));
-  }
-
-  /* Tooltips go below an inset at the top, inside the picture */
-  .slot.inset.top[data-tip]::after {
-    top: calc(100% + 8px);
-    bottom: auto;
   }
 
   .slot.inset:hover,
@@ -201,8 +191,9 @@ export const cardStyles = css`
     top: var(--cv-gap);
   }
 
+  /* Above the controls while they show */
   .name-chip.bottom {
-    bottom: var(--cv-gap);
+    bottom: calc(var(--gw-overlay-controls-height, 0px) + var(--cv-gap));
   }
 
   .name-chip.left {
@@ -211,11 +202,6 @@ export const cardStyles = css`
 
   .name-chip.right {
     right: var(--cv-gap);
-  }
-
-  /* Above the controls while they show */
-  .controls-shown .name-chip.bottom {
-    bottom: calc(var(--cv-control) + 3 * var(--cv-gap));
   }
 
   /* The hint in Move stops short of the pad */
@@ -253,286 +239,20 @@ export const cardStyles = css`
     font-size: var(--ha-font-size-m, 14px);
   }
 
+  .problem svg,
+  .icon svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
   .problem svg {
     width: 32px;
     height: 32px;
   }
 
-  /* The controls over the bottom of the picture */
-  .controls {
-    position: absolute;
-    left: var(--cv-gap);
-    right: var(--cv-gap);
-    bottom: var(--cv-gap);
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    opacity: 0;
-    transform: translateY(4px);
-    pointer-events: none;
-    transition:
-      opacity var(--cv-motion),
-      transform var(--cv-motion);
-  }
-
-  .controls-shown .controls,
-  .controls:has(:focus-visible) {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-
-  .spacer {
-    flex: 1;
-  }
-
-  .group {
-    display: flex;
-    gap: 2px;
-    padding: 2px;
-    border-radius: calc(var(--cv-control) / 2 + 2px);
-    background: var(--cv-glass);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .group .control {
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  button {
-    font: inherit;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .control {
-    position: relative;
+  .icon {
     display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: var(--cv-control);
-    height: var(--cv-control);
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: var(--cv-glass);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: var(--cv-on-glass);
-    cursor: pointer;
-    transition: background-color 150ms ease-out;
-  }
-
-  .control:hover,
-  .group .control:hover {
-    background: var(--cv-glass-hover);
-  }
-
-  .control:active,
-  .control.held,
-  .group .control:active {
-    background: var(--cv-glass-pressed);
-  }
-
-  .control[aria-pressed="true"],
-  .group .control[aria-pressed="true"] {
-    background: rgb(255 255 255 / 92%);
-    color: #000;
-  }
-
-  .control:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 1px;
-  }
-
-  svg {
-    width: 22px;
-    height: 22px;
-    fill: currentColor;
-    flex: none;
-  }
-
-  ha-icon {
-    --mdc-icon-size: 22px;
-    display: flex;
-  }
-
-  /* Tooltips: on hover with a mouse, and on keyboard focus */
-  [data-tip]::after {
-    content: attr(data-tip);
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 50%;
-    z-index: 5;
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: var(--cv-glass-strong);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: var(--cv-on-glass);
-    font-size: var(--ha-font-size-s, 12px);
-    font-weight: var(--ha-font-weight-medium, 500);
-    line-height: 16px;
-    white-space: nowrap;
-    opacity: 0;
-    transform: translate(-50%, 2px);
-    transition:
-      opacity 120ms ease-out,
-      transform 120ms ease-out;
-    pointer-events: none;
-  }
-
-  [data-tip-pos="start"]::after {
-    left: 0;
-    transform: translate(0, 2px);
-  }
-
-  [data-tip-pos="end"]::after {
-    left: auto;
-    right: 0;
-    transform: translate(0, 2px);
-  }
-
-  @media (hover: hover) {
-    [data-tip]:hover::after {
-      opacity: 1;
-      transform: translate(-50%, 0);
-      transition-delay: 400ms;
-    }
-    [data-tip-pos="start"]:hover::after,
-    [data-tip-pos="end"]:hover::after {
-      transform: none;
-    }
-  }
-
-  [data-tip]:focus-visible::after {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-
-  [data-tip-pos="start"]:focus-visible::after,
-  [data-tip-pos="end"]:focus-visible::after {
-    transform: none;
-  }
-
-  [aria-expanded="true"]::after {
-    display: none;
-  }
-
-  /* Move: a direction pad and zoom over the picture */
-  .dpad {
-    position: absolute;
-    left: var(--cv-gap);
-    bottom: calc(var(--cv-control) + 3 * var(--cv-gap));
-    z-index: 3;
-    display: grid;
-    grid-template-columns: repeat(3, var(--cv-pad));
-    grid-template-rows: repeat(3, var(--cv-pad));
-    grid-template-areas:
-      ". up ."
-      "left . right"
-      ". down .";
-    padding: 4px;
-    border-radius: 50%;
-    background: var(--cv-glass);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .zoom {
-    position: absolute;
-    right: var(--cv-gap);
-    bottom: calc(var(--cv-control) + 3 * var(--cv-gap));
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 4px;
-    border-radius: calc(var(--cv-pad) / 2 + 4px);
-    background: var(--cv-glass);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .control.pad {
-    width: var(--cv-pad);
-    height: var(--cv-pad);
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-  }
-
-  .control.pad:hover {
-    background: var(--cv-glass-hover);
-  }
-
-  .control.pad:active,
-  .control.pad.held {
-    background: var(--cv-glass-pressed);
-  }
-
-  .dpad .control.pad svg {
-    width: 28px;
-    height: 28px;
-  }
-
-  .zoom [data-tip]::after {
-    bottom: 50%;
-    left: auto;
-    right: calc(100% + 12px);
-    transform: translate(2px, 50%);
-  }
-
-  @media (hover: hover) {
-    .zoom [data-tip]:hover::after {
-      transform: translate(0, 50%);
-    }
-  }
-
-  .zoom [data-tip]:focus-visible::after {
-    transform: translate(0, 50%);
-  }
-
-  /* Buttons with words, such as Move and the presets */
-  .control.labelled {
-    width: auto;
-    min-width: var(--cv-control);
-    gap: 6px;
-    padding: 0 12px;
-    border-radius: calc(var(--cv-control) / 2);
-    font-size: var(--ha-font-size-m, 14px);
-    font-weight: var(--ha-font-weight-medium, 500);
-    white-space: nowrap;
-  }
-
-  .control.labelled svg {
-    margin-inline-start: -2px;
-  }
-
-  /* Home and the presets, in Move: they scroll sideways when there are more
-     than fit */
-  .group.presets {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .group.presets::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Their tooltips would be clipped by the scrolling */
-  .group.presets [data-tip]::after {
-    display: none;
   }
 
   /* The line a drag steers along, from where it was pressed */
@@ -557,71 +277,63 @@ export const cardStyles = css`
     filter: drop-shadow(0 1px 2px rgb(0 0 0 / 60%));
   }
 
-  /* The keys and gestures */
-  .help {
+  /* Move: a direction pad and the lens zoom over the picture, above the bar */
+  .dpad,
+  .lens {
     position: absolute;
-    top: var(--cv-gap);
-    right: var(--cv-gap);
-    bottom: calc(var(--cv-control) + 3 * var(--cv-gap));
-    z-index: 6;
-    width: min(400px, calc(100% - 2 * var(--cv-gap)));
-    overflow-y: auto;
-    padding: 0 12px 10px;
-    border: 1px solid var(--cv-glass-border);
-    border-radius: 12px;
-    background: var(--cv-glass-strong);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: var(--cv-on-glass);
-    font-size: var(--ha-font-size-s, 13px);
-    line-height: 18px;
-    box-sizing: border-box;
+    bottom: calc(var(--gw-overlay-controls-height, 0px) + var(--cv-gap));
+    z-index: 3;
+    padding: 4px;
+    background: var(--cv-glass);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: bottom var(--cv-motion);
   }
 
-  .help-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-weight: var(--ha-font-weight-medium, 500);
-    font-size: var(--ha-font-size-m, 14px);
-  }
-
-  .help-head .control {
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  .help dl {
+  .dpad {
+    left: var(--cv-gap);
     display: grid;
-    grid-template-columns: max-content 1fr;
-    align-items: baseline;
-    gap: 4px 10px;
-    margin: 0;
+    grid-template-columns: repeat(3, var(--cv-pad));
+    grid-template-rows: repeat(3, var(--cv-pad));
+    grid-template-areas:
+      ". up ."
+      "left . right"
+      ". down .";
+    border-radius: 50%;
   }
 
-  .help dt {
-    white-space: nowrap;
+  .lens {
+    right: var(--cv-gap);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-radius: calc(var(--cv-pad) / 2 + 4px);
   }
 
-  .help dd {
-    margin: 0;
-    color: rgb(255 255 255 / 80%);
+  .pad {
+    place-self: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
-  kbd {
+  .pad.held::part(button) {
+    background: var(--gw-color-fill-neutral-pressed);
+  }
+
+  /* The keys and gestures, off the picture in the dashboard's theme */
+  gw-popover kbd {
     display: inline-block;
     padding: 0 6px;
-    border: 1px solid var(--cv-glass-border);
+    border: 1px solid var(--gw-color-border-normal);
     border-radius: 4px;
-    background: rgb(255 255 255 / 10%);
     font-family: inherit;
-    font-size: var(--ha-font-size-xs, 12px);
+    font-size: var(--gw-font-size-xs);
   }
 
   /* Full screen: the stage and the players take the screen's own shape, so
-     the picture is as large as the screen allows and the controls sit at its
-     edges */
+     the picture is as large as the screen allows */
   ha-card.fullscreen {
     border-radius: 0;
   }

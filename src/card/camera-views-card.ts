@@ -1,6 +1,8 @@
 /**
  * `camera-views-card`: a camera with several views to swap between, played
- * through the built-in picture card, with pan, tilt and zoom over the picture.
+ * through the built-in picture card, with pan, tilt and zoom over the
+ * picture. Its controls are Groundwork's, on the dashboard's own theme
+ * through Groundwork's Home Assistant host tokens.
  *
  * @module
  */
@@ -9,7 +11,6 @@ import {
   mdiCameraOff,
   mdiCctv,
   mdiChevronDown,
-  mdiClose,
   mdiChevronLeft,
   mdiChevronRight,
   mdiChevronUp,
@@ -21,7 +22,26 @@ import {
   mdiMagnifyPlusOutline,
   mdiTelescope,
 } from "@mdi/js";
-import { html, LitElement, nothing, type PropertyValues } from "lit";
+import { homeAssistantHost } from "@timmo001/groundwork-tokens/home-assistant";
+import "@timmo001/groundwork-ui/define/gw-button.ts";
+import "@timmo001/groundwork-ui/define/gw-control-bar.ts";
+import "@timmo001/groundwork-ui/define/gw-key-list.ts";
+import "@timmo001/groundwork-ui/define/gw-popover.ts";
+import { shortcutKey } from "@timmo001/groundwork-ui/keys.ts";
+import { overlayControls } from "@timmo001/groundwork-ui/overlay-controls.ts";
+import {
+  wholePicture,
+  zoomPicture,
+  type PictureView,
+  type PictureZoom,
+} from "@timmo001/groundwork-ui/picture-zoom.ts";
+import {
+  steerDirection,
+  steerDrag,
+  type SteerLine,
+  type Steering,
+} from "@timmo001/groundwork-ui/steer.ts";
+import { html, LitElement, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { ifDefined } from "lit/directives/if-defined.js";
@@ -46,23 +66,10 @@ import {
 } from "./config";
 import { CARD_TYPE } from "./const";
 import { cardConfigForm } from "./editor-form";
-import {
-  isZoomed,
-  panBy,
-  transformOf,
-  WHOLE,
-  zoomStep,
-  zoomTo,
-  type PictureView,
-  type StagePoint,
-} from "./picture-zoom";
 import { resolvePtz, type PtzCommand, type PtzController } from "./ptz";
-import { steerCommand } from "./steer";
 import { cardStyles } from "./styles";
 
-// How long the controls stay after the pointer stops, like the frontend's
-// own camera player
-const CONTROLS_TIMEOUT = 3000;
+type GwButton = HTMLElementTagNameMap["gw-button"];
 
 const parseRatio = (ratio: string): number => {
   const match = /^\s*(\d+(?:\.\d+)?)\s*[:x/]\s*(\d+(?:\.\d+)?)\s*$/.exec(ratio);
@@ -89,15 +96,8 @@ const COMMAND_LABELS = {
   zoom_out: "Zoom out",
 } satisfies Record<PtzCommand, string>;
 
-const ARROW_KEYS = new Map<string, PtzCommand>([
-  ["ArrowUp", "up"],
-  ["ArrowDown", "down"],
-  ["ArrowLeft", "left"],
-  ["ArrowRight", "right"],
-]);
-
-// + and − zoom the lens in Move mode, when the camera has zoom buttons, and
-// the picture otherwise
+// + and − zoom the lens in Move, when the camera has zoom buttons, and the
+// picture otherwise
 const ZOOM_KEYS = new Map<string, -1 | 1>([
   ["+", 1],
   ["=", 1],
@@ -106,33 +106,33 @@ const ZOOM_KEYS = new Map<string, -1 | 1>([
 
 const LENS_ZOOM = { 1: "zoom_in", [-1]: "zoom_out" } as const;
 
-// How far a press moves before it's a drag rather than a tap, in pixels
-const TAP_SLOP = 6;
-
-// How much of the wheel or a trackpad pinch makes a zoom step
-const WHEEL_STEP = 50;
-
-/** The keys and gestures the help lists, as Kestrel's does. */
-const HELP = [
+/** The keys the help lists, where there's likely a keyboard. */
+const KEYS = [
   ["L", "Swap to the next view"],
   ["M", "Start or end Move"],
   ["← ↑ → ↓", "Turn the camera while held, in Move"],
-  ["Drag", "Turn the camera in Move, or move a zoomed picture"],
   ["+ −", "Zoom the picture, or the lens in Move"],
-  ["Ctrl + wheel", "Zoom where you point"],
-  ["Pinch", "Zoom where you pinch"],
-  ["Double-click", "Zoom in there, or back out"],
   ["0", "The whole picture"],
   ["F", "Full screen"],
-  ["?", "These keys"],
-  ["Esc", "Close these, or end Move"],
+  ["?", "These keys and gestures"],
+  ["Esc", "End Move"],
 ] as const;
 
-const viewKey = (view: ViewConfig, index: number) => `${index}:${view.entity}`;
+/** The gestures the help lists, with a mouse or a finger. */
+const GESTURES = [
+  ["Drag", "Turn the camera in Move, or move a zoomed picture"],
+  ["Ctrl + wheel, pinch", "Zoom where you point"],
+  ["Double-click or double tap", "Zoom in there, or back out"],
+  ["Tap the picture", "Show or hide the controls"],
+] as const;
 
-// Single letters match either case
-const normalizeKey = (key: string) =>
-  key.length === 1 ? key.toLowerCase() : key;
+/** What a press on never steers or moves the picture: the controls. */
+const CONTROLS = "gw-button, gw-control-bar, gw-popover, .slot.inset, .pad";
+
+// How near a scale is to whole to count as it
+const WHOLE_SLACK = 1.005;
+
+const viewKey = (view: ViewConfig, index: number) => `${index}:${view.entity}`;
 
 let helpersPromise: Promise<CardHelpers> | undefined;
 
@@ -167,40 +167,21 @@ export class CameraViewsCard extends LitElement {
 
   @state() private _helpers?: CardHelpers;
 
-  @state() private _controlsShown = true;
+  // The picture zoom's scale, for the readout in the bar
+  @state() private _zoomScale = 1;
 
-  @state() private _helpOpen = false;
-
-  // Each view's picture zoom, by its index
-  @state() private _pictureViews: ReadonlyMap<number, PictureView> = new Map();
-
-  // A drag that's steering the camera, from where it was pressed, in pixels
-  // on the stage
-  @state() private _steerLine?: {
-    x1: number;
-    y1: number;
-    x2: number;
-    y2: number;
-  };
+  // A drag that's steering the camera, for its line
+  @state() private _steerLine?: SteerLine;
 
   @query("ha-card") private _card?: HTMLElement;
 
   @query(".stage") private _stage?: HTMLElement;
 
-  // The pointers on the picture, for a pinch
-  private _pointers = new Map<number, { x: number; y: number }>();
+  @query("gw-control-bar") private _bar?: HTMLElement;
 
-  // A press on the picture: a tap, a drag that steers or moves the zoomed
-  // picture, or a pinch once a second finger lands
-  private _gesture?: {
-    x: number;
-    y: number;
-    moved: boolean;
-    view: PictureView;
-    pinch?: { spread: number; view: PictureView; at: StagePoint };
-  };
+  @query("gw-popover") private _help?: HTMLElementTagNameMap["gw-popover"];
 
-  private _wheeled = 0;
+  @query(".help-button") private _helpButton?: HTMLElement;
 
   // One player per view, kept while the card lives, so a swap is instant
   private _players = new Map<string, LovelaceCard>();
@@ -209,11 +190,14 @@ export class CameraViewsCard extends LitElement {
 
   private _ptzEntities?: HomeAssistant["entities"];
 
-  private _hideTimer?: number;
+  // Each view's picture zoom, by its index, kept across swaps
+  private _pictureViews = new Map<number, PictureView>();
 
-  private _focusInside = false;
+  private _zoom?: PictureZoom;
 
-  private _pointerInControls = false;
+  private _steering?: Steering;
+
+  private _stopHelpers?: () => void;
 
   public static getStubConfig(
     hass: HomeAssistant,
@@ -247,6 +231,7 @@ export class CameraViewsCard extends LitElement {
       old.aspect_ratio !== parsed.aspect_ratio
     ) {
       this._players.clear();
+      this._pictureViews.clear();
     }
 
     this._ptz.clear();
@@ -274,13 +259,15 @@ export class CameraViewsCard extends LitElement {
     document.addEventListener("fullscreenchange", this._onFullscreenChange);
     document.addEventListener("visibilitychange", this._stopHeld);
     window.addEventListener("blur", this._stopHeld);
-    this._wake();
   }
 
   public override disconnectedCallback(): void {
     super.disconnectedCallback();
     this._stopHeld();
-    clearTimeout(this._hideTimer);
+    this._stopHelpers?.();
+    this._stopHelpers = undefined;
+    this._zoom = undefined;
+    this._steering = undefined;
     document.removeEventListener("fullscreenchange", this._onFullscreenChange);
     document.removeEventListener("visibilitychange", this._stopHeld);
     window.removeEventListener("blur", this._stopHeld);
@@ -308,12 +295,77 @@ export class CameraViewsCard extends LitElement {
     }
   }
 
-  protected override updated(): void {
+  protected override updated(changedProperties: PropertyValues): void {
     if (this.hass) {
       for (const player of this._players.values()) {
         player.hass = this.hass;
       }
     }
+
+    this._startHelpers();
+
+    // Each view keeps its own zoom; the one swapped away shows whole
+    if (changedProperties.has("_active") && this._zoom) {
+      for (const picture of this._pictures(".slot:not(.main) .picture")) {
+        picture.style.transform = "";
+      }
+
+      this._zoom.set(this._pictureViews.get(this._active) ?? wholePicture);
+    }
+  }
+
+  /** The stage's controls over the picture, its zoom and its steering. */
+  private _startHelpers() {
+    const stage = this._stage;
+    const bar = this._bar;
+
+    if (this._stopHelpers || !stage || !bar) {
+      return;
+    }
+
+    const stopOverlay = overlayControls(bar, {
+      stage,
+      always: true,
+      stays: () => this._moving || this._held !== undefined,
+      pressable: ".slot.inset, .pad",
+      ignore: `[data-movable], ${CONTROLS}`,
+    });
+
+    const zoom = zoomPicture(stage, {
+      parts: () => this._pictures(".slot.main .picture"),
+      view: this._pictureViews.get(this._active),
+      onChange: (view, place) => {
+        this._pictureViews.set(this._active, view);
+        this._zoomScale = place.scale;
+      },
+      // A drag in Move steers the camera instead
+      stepsAside: (gesture) => gesture === "drag" && this._moving,
+    });
+
+    const steering = steerDrag(stage, {
+      active: () => this._moving && this._controller() !== undefined,
+      ignore: CONTROLS,
+      onSteer: this._steer,
+      onStop: this._stopHeld,
+      onLine: (line) => {
+        this._steerLine = line;
+      },
+    });
+
+    this._zoom = zoom;
+    this._steering = steering;
+
+    this._stopHelpers = () => {
+      stopOverlay();
+      zoom.stop();
+      steering.stop();
+    };
+  }
+
+  private _pictures(selector: string): HTMLElement[] {
+    return [...this.renderRoot.querySelectorAll(selector)].filter(
+      (element) => element instanceof HTMLElement
+    );
   }
 
   private _controller(index = this._active): PtzController | undefined {
@@ -428,13 +480,15 @@ export class CameraViewsCard extends LitElement {
   private _viewIcon(view: ViewConfig, name: string) {
     // ha-icon isn't a promised API, so it's only used when it's there
     if (view.icon && customElements.get("ha-icon")) {
-      return html`<ha-icon .icon=${view.icon}></ha-icon>`;
+      return html`<ha-icon slot="icon" .icon=${view.icon}></ha-icon>`;
     }
 
     const key = this.hass?.entities[view.entity]?.translation_key ?? "";
     const tele = /tele/i.test(`${key} ${view.entity} ${name}`);
 
-    return icon(tele ? mdiTelescope : mdiCctv);
+    return html`<span slot="icon" class="icon"
+      >${icon(tele ? mdiTelescope : mdiCctv)}</span
+    >`;
   }
 
   protected override render() {
@@ -456,12 +510,7 @@ export class CameraViewsCard extends LitElement {
     return html`
       <ha-card class=${classMap({ fullscreen: this._fullscreen })}>
         <div
-          class=${classMap({
-            stage: true,
-            "controls-shown": this._controlsShown || this.preview,
-            moving: this._moving,
-            zoomed: isZoomed(this._pictureView(this._active)),
-          })}
+          class=${classMap({ stage: true, moving: this._moving })}
           style=${styleMap({
             "--cv-ratio": String(parseRatio(this._aspectRatio(this._config))),
           })}
@@ -470,16 +519,9 @@ export class CameraViewsCard extends LitElement {
           aria-roledescription="camera"
           aria-label=${activeName}
           aria-keyshortcuts=${this._shortcuts(controller)}
-          @keydown=${this._stageKeyDown}
-          @keyup=${this._stageKeyUp}
-          @pointermove=${this._onPointerMove}
-          @pointerdown=${this._onStagePointerDown}
-          @pointerup=${this._onStagePointerUp}
-          @pointercancel=${this._onStagePointerUp}
-          @wheel=${this._onWheel}
+          @keydown=${this._onKeyDown}
+          @keyup=${this._onKeyUp}
           @dblclick=${this._onDoubleClick}
-          @focusin=${this._onFocusIn}
-          @focusout=${this._onFocusOut}
         >
           ${repeat(views, viewKey, (view, index) =>
             this._renderSlot(view, index, insetIndex)
@@ -496,27 +538,11 @@ export class CameraViewsCard extends LitElement {
                 ? this._renderChip(this._config, activeName, insetIndex)
                 : nothing
           }
-          ${
-            this._steerLine
-              ? html`<svg class="steer-line" aria-hidden="true">
-                  <line
-                    x1=${this._steerLine.x1}
-                    y1=${this._steerLine.y1}
-                    x2=${this._steerLine.x2}
-                    y2=${this._steerLine.y2}
-                  ></line>
-                  <circle
-                    cx=${this._steerLine.x1}
-                    cy=${this._steerLine.y1}
-                    r="6"
-                  ></circle>
-                </svg>`
-              : nothing
-          }
-          ${this._moving && controller ? this._renderMove(controller) : nothing}
-          ${this._renderControls(controller)}
-          ${this._helpOpen ? this._renderHelp() : nothing}
+          ${this._renderSteerLine()}
+          ${this._moving && controller ? this._renderPad(controller) : nothing}
+          ${this._renderBar(controller)}
         </div>
+        ${this._renderHelp()}
       </ha-card>
     `;
   }
@@ -556,61 +582,44 @@ export class CameraViewsCard extends LitElement {
     >`;
   }
 
-  private _pictureView(index: number): PictureView {
-    return this._pictureViews.get(index) ?? WHOLE;
-  }
+  private _renderSteerLine() {
+    const line = this._steerLine;
 
-  private _setPictureView(view: PictureView, index = this._active) {
-    const views = new Map(this._pictureViews);
-
-    views.set(index, view);
-    this._pictureViews = views;
-  }
-
-  // Where a pointer is from the middle of the stage, as a share of it
-  private _stagePoint(ev: { clientX: number; clientY: number }): StagePoint {
-    const box = this._stage?.getBoundingClientRect();
-
-    if (!box || box.width === 0 || box.height === 0) {
-      return { x: 0, y: 0 };
+    if (!line) {
+      return nothing;
     }
 
-    return {
-      x: (ev.clientX - box.left) / box.width - 0.5,
-      y: (ev.clientY - box.top) / box.height - 0.5,
-    };
-  }
-
-  private _zoomPicture(by: -1 | 1, at?: StagePoint) {
-    this._setPictureView(zoomStep(this._pictureView(this._active), by, at));
+    return html`<svg class="steer-line" aria-hidden="true">
+      <line
+        x1=${line.from.x}
+        y1=${line.from.y}
+        x2=${line.to.x}
+        y2=${line.to.y}
+      ></line>
+      <circle cx=${line.from.x} cy=${line.from.y} r="6"></circle>
+    </svg>`;
   }
 
   private _renderHelp() {
-    return html`<div
-      class="help"
-      role="dialog"
-      aria-label="Keys and gestures"
-      @pointerdown=${(ev: Event) => ev.stopPropagation()}
-    >
-      <div class="help-head">
-        <span>Keys and gestures</span>
-        <button
-          type="button"
-          class="control"
-          aria-label="Close"
-          @click=${this._toggleHelp}
-        >
-          ${icon(mdiClose)}
-        </button>
-      </div>
-      <dl>
-        ${HELP.map(
+    const list = (items: readonly (readonly [string, string])[]) =>
+      html`<dl>
+        ${items.map(
           ([keys, what]) =>
             html`<dt><kbd>${keys}</kbd></dt>
               <dd>${what}</dd>`
         )}
-      </dl>
-    </div>`;
+      </dl>`;
+
+    return html`<gw-popover heading="Keys and gestures" live>
+      <gw-key-list input="keys">
+        <h3>Keys</h3>
+        ${list(KEYS)}
+      </gw-key-list>
+      <gw-key-list>
+        <h3>Gestures</h3>
+        ${list(GESTURES)}
+      </gw-key-list>
+    </gw-popover>`;
   }
 
   private _shortcuts(controller: PtzController | undefined) {
@@ -666,21 +675,11 @@ export class CameraViewsCard extends LitElement {
       role=${ifDefined(isInset ? "button" : undefined)}
       tabindex=${ifDefined(isInset ? "0" : undefined)}
       aria-label=${ifDefined(isInset ? `Show ${name}` : undefined)}
-      data-tip=${ifDefined(isInset ? `Show ${name} (L)` : undefined)}
-      data-tip-pos=${ifDefined(
-        isInset ? (horizontal === "left" ? "start" : "end") : undefined
-      )}
+      title=${ifDefined(isInset ? `Show ${name} (L)` : undefined)}
       @click=${isInset ? this._swap : nothing}
       @keydown=${isInset ? this._insetKeyDown : nothing}
     >
-      <div
-        class="picture"
-        style=${styleMap({
-          transform: isMain ? transformOf(this._pictureView(index)) : "",
-        })}
-      >
-        ${player}
-      </div>
+      <div class="picture">${player}</div>
       ${
         isInset
           ? html`<span class="inset-name" aria-hidden="true">${name}</span>`
@@ -708,55 +707,47 @@ export class CameraViewsCard extends LitElement {
       : nothing;
   }
 
-  private _renderControls(controller: PtzController | undefined) {
+  private _renderBar(controller: PtzController | undefined) {
     if (!this._config || !this.hass) {
       return nothing;
     }
 
     const hass = this.hass;
     const views = this._config.views;
-    const canFullscreen = this._canFullscreen();
-    const zoom = this._pictureView(this._active);
+    const percent = Math.round(this._zoomScale * 100);
 
-    return html`<div
-      class="controls"
-      @pointerenter=${this._onControlsPointerEnter}
-      @pointerleave=${this._onControlsPointerLeave}
-    >
+    return html`<gw-control-bar class="controls" label="Camera controls">
       ${
         views.length > 1
-          ? html`<div class="group" role="group" aria-label="Views">
-              ${views.map((view, index) => {
-                const name = viewName(hass, view, hass.states[view.entity]);
+          ? views.map((view, index) => {
+              const name = viewName(hass, view, hass.states[view.entity]);
 
-                return html`<button
-                  type="button"
-                  class="control"
-                  aria-label=${name}
-                  aria-pressed=${index === this._active ? "true" : "false"}
-                  data-tip=${name}
-                  data-tip-pos=${index === 0 ? "start" : "center"}
-                  @click=${() => this._select(index)}
-                >
-                  ${this._viewIcon(view, name)}
-                </button>`;
-              })}
-            </div>`
+              return html`<gw-button
+                slot="start"
+                variant="neutral"
+                appearance="plain"
+                labels="hide"
+                toggle
+                .pressed=${index === this._active}
+                @click=${() => this._select(index)}
+              >
+                ${this._viewIcon(view, name)}${name}
+              </gw-button>`;
+            })
           : nothing
       }
-      <span class="spacer"></span>
       ${
-        isZoomed(zoom)
-          ? html`<button
-              type="button"
-              class="control labelled"
-              aria-label=${`Zoomed to ${Math.round(zoom.scale * 100)}%, show the whole picture`}
+        this._zoomScale > WHOLE_SLACK
+          ? html`<gw-button
+              slot="end"
+              variant="neutral"
+              appearance="plain"
+              label=${`Zoomed to ${percent}%, show the whole picture`}
               aria-keyshortcuts="0"
-              data-tip="Whole picture (0)"
-              @click=${this._resetZoom}
+              @click=${this._wholePicture}
             >
-              ${Math.round(zoom.scale * 100)}%
-            </button>`
+              ${percent}%
+            </gw-button>`
           : nothing
       }
       ${
@@ -766,106 +757,107 @@ export class CameraViewsCard extends LitElement {
       }
       ${
         controller
-          ? html`<button
-              type="button"
-              class="control labelled"
-              aria-label=${this._moving ? "Done moving" : "Move the camera"}
-              aria-pressed=${this._moving ? "true" : "false"}
+          ? html`<gw-button
+              slot="end"
+              variant="neutral"
+              appearance=${this._moving ? "filled" : "plain"}
+              toggle
+              .pressed=${this._moving}
+              icon=${mdiArrowAll}
               aria-keyshortcuts="M"
-              data-tip=${this._moving ? "Done (M)" : "Move the camera (M)"}
               @click=${this._toggleMove}
             >
-              ${icon(mdiArrowAll)}
-              <span>${this._moving ? "Done" : "Move"}</span>
-            </button>`
+              ${this._moving ? "Done" : "Move"}
+            </gw-button>`
           : nothing
       }
-      <button
-        type="button"
-        class="control help-button"
-        aria-label="Keys and gestures"
-        aria-expanded=${this._helpOpen ? "true" : "false"}
+      <gw-button
+        slot="end"
+        class="help-button"
+        variant="neutral"
+        appearance="plain"
+        labels="hide"
+        icon=${mdiKeyboardOutline}
         aria-keyshortcuts="?"
-        data-tip="Keys and gestures (?)"
-        data-tip-pos=${canFullscreen ? "center" : "end"}
+        data-overflow
         @click=${this._toggleHelp}
       >
-        ${icon(mdiKeyboardOutline)}
-      </button>
+        Keys and gestures
+      </gw-button>
       ${
-        canFullscreen
-          ? html`<button
-              type="button"
-              class="control"
-              aria-label=${this._fullscreen ? "Exit full screen" : "Full screen"}
+        this._canFullscreen()
+          ? html`<gw-button
+              slot="end"
+              variant="neutral"
+              appearance="plain"
+              labels="hide"
+              icon=${this._fullscreen ? mdiFullscreenExit : mdiFullscreen}
               aria-keyshortcuts="F"
-              data-tip=${
-                this._fullscreen ? "Exit full screen (F)" : "Full screen (F)"
-              }
-              data-tip-pos="end"
               @click=${this._toggleFullscreen}
             >
-              ${icon(this._fullscreen ? mdiFullscreenExit : mdiFullscreen)}
-            </button>`
+              ${this._fullscreen ? "Exit full screen" : "Full screen"}
+            </gw-button>`
           : nothing
       }
-    </div>`;
+    </gw-control-bar>`;
   }
 
-  // Home and the presets, in the bar while moving, as Kestrel has them
+  // Home and the presets, in the bar while moving, each waiting on its call
   private _renderMoveActions(hass: HomeAssistant, controller: PtzController) {
     const presets = controller.presets(hass);
     // Without a current preset, such as on Reolink, which doesn't report it,
     // none shows as picked
     const current = controller.currentPreset(hass);
 
-    if (!controller.canGoHome && presets.length === 0) {
-      return nothing;
-    }
-
-    return html`<div class="group presets" role="group" aria-label="Presets">
+    return html`
       ${
         controller.canGoHome
-          ? html`<button
-              type="button"
-              class="control"
-              aria-label="Go to the home position"
-              data-tip="Home position"
-              @click=${() => controller.home(hass).catch(logError)}
+          ? html`<gw-button
+              slot="end"
+              variant="neutral"
+              appearance="plain"
+              labels="hide"
+              icon=${mdiHomeOutline}
+              data-overflow
+              @click=${(ev: Event & { currentTarget: GwButton }) => {
+                ev.currentTarget.waitFor(controller.home(hass)).catch(logError);
+              }}
             >
-              ${icon(mdiHomeOutline)}
-            </button>`
+              Home position
+            </gw-button>`
           : nothing
       }
       ${presets.map(
         (preset) =>
-          html`<button
-            type="button"
-            class="control labelled"
-            aria-pressed=${ifDefined(
-              current === undefined ? undefined : String(preset === current)
-            )}
-            @click=${() => controller.gotoPreset(hass, preset).catch(logError)}
+          html`<gw-button
+            slot="end"
+            variant="neutral"
+            appearance="plain"
+            ?toggle=${current !== undefined}
+            .pressed=${preset === current}
+            data-overflow
+            @click=${(ev: Event & { currentTarget: GwButton }) => {
+              ev.currentTarget
+                .waitFor(controller.gotoPreset(hass, preset))
+                .catch(logError);
+            }}
           >
             ${preset}
-          </button>`
+          </gw-button>`
       )}
-    </div>`;
+    `;
   }
 
-  private _renderMove(controller: PtzController) {
+  private _renderPad(controller: PtzController) {
     const button = (command: PtzCommand, path: string, area?: string) =>
       controller.commands.has(command)
-        ? html`<button
-            type="button"
-            class=${classMap({
-              control: true,
-              pad: true,
-              held: this._held === command,
-            })}
+        ? html`<gw-button
+            class=${classMap({ pad: true, held: this._held === command })}
             style=${styleMap({ gridArea: area })}
-            aria-label=${COMMAND_LABELS[command]}
-            data-tip=${COMMAND_LABELS[command]}
+            variant="neutral"
+            appearance="plain"
+            labels="hide"
+            icon=${path}
             @pointerdown=${(
               ev: PointerEvent & { currentTarget: HTMLElement }
             ) => this._press(ev, command)}
@@ -876,8 +868,8 @@ export class CameraViewsCard extends LitElement {
             @keydown=${(ev: KeyboardEvent) => this._padKeyDown(ev, command)}
             @keyup=${this._padKeyUp}
           >
-            ${icon(path)}
-          </button>`
+            ${COMMAND_LABELS[command]}
+          </gw-button>`
         : nothing;
 
     const hasZoom =
@@ -892,7 +884,7 @@ export class CameraViewsCard extends LitElement {
       </div>
       ${
         hasZoom
-          ? html`<div class="zoom" role="group" aria-label="Zoom">
+          ? html`<div class="lens" role="group" aria-label="Zoom">
               ${button("zoom_in", mdiMagnifyPlusOutline)}
               ${button("zoom_out", mdiMagnifyMinusOutline)}
             </div>`
@@ -901,280 +893,13 @@ export class CameraViewsCard extends LitElement {
     `;
   }
 
-  // Shows the controls, and hides them again after a while unless they're
-  // in use
-  private _wake = () => {
-    this._controlsShown = true;
-    clearTimeout(this._hideTimer);
-    this._hideTimer = window.setTimeout(() => {
-      if (
-        this._moving ||
-        this._helpOpen ||
-        this._focusInside ||
-        this._pointerInControls ||
-        this._held
-      ) {
-        this._wake();
-
-        return;
-      }
-
-      this._controlsShown = false;
-    }, CONTROLS_TIMEOUT);
-  };
-
-  private _onControlsPointerEnter = () => {
-    this._pointerInControls = true;
-  };
-
-  private _onControlsPointerLeave = () => {
-    this._pointerInControls = false;
-    this._wake();
-  };
-
-  // Whether a pointer event is on the picture, rather than over a control,
-  // the corner view or the help
-  private _onPicture(ev: Event) {
-    return !(
-      ev.target instanceof Element &&
-      ev.target.closest(".controls, .dpad, .zoom, .inset, .help")
-    );
-  }
-
-  private _onStagePointerDown = (ev: PointerEvent) => {
-    if (!this._onPicture(ev)) {
-      this._wake();
-
-      return;
-    }
-
-    if (ev.pointerType === "mouse") {
-      this._wake();
-
-      // A mouse only drags to steer or to move a zoomed picture
-      if (!this._moving && !isZoomed(this._pictureView(this._active))) {
-        return;
-      }
-    }
-
-    this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-
-    // A second finger turns the press into a pinch, which stops steering
-    if (this._pointers.size === 2 && this._gesture) {
-      const [a, b] = [...this._pointers.values()];
-
-      this._stopSteering();
-      this._gesture.moved = true;
-      this._gesture.pinch = {
-        spread: Math.hypot(a.x - b.x, a.y - b.y) || 1,
-        view: this._pictureView(this._active),
-        at: this._stagePoint({
-          clientX: (a.x + b.x) / 2,
-          clientY: (a.y + b.y) / 2,
-        }),
-      };
-
-      return;
-    }
-
-    if (this._pointers.size > 1 || ev.button !== 0) {
-      return;
-    }
-
-    this._gesture = {
-      x: ev.clientX,
-      y: ev.clientY,
-      moved: false,
-      view: this._pictureView(this._active),
-    };
-
-    // A drag steers in Move, or moves a zoomed picture, so it keeps the
-    // pointer and doesn't select or drag the picture itself
-    if (this._moving || isZoomed(this._gesture.view)) {
-      ev.preventDefault();
-      this._stage?.setPointerCapture(ev.pointerId);
-    }
-  };
-
-  private _onPointerMove = (ev: PointerEvent) => {
-    if (ev.pointerType === "mouse") {
-      this._wake();
-    }
-
-    const gesture = this._gesture;
-
-    if (!gesture || !this._pointers.has(ev.pointerId)) {
-      return;
-    }
-
-    this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-
-    if (gesture.pinch) {
-      const [a, b] = [...this._pointers.values()];
-
-      if (a && b) {
-        const { spread, view, at } = gesture.pinch;
-
-        this._setPictureView(
-          zoomTo(
-            view,
-            (view.scale * Math.hypot(a.x - b.x, a.y - b.y)) / spread,
-            at
-          )
-        );
-      }
-
-      return;
-    }
-
-    const box = this._stage?.getBoundingClientRect();
-    const dx = ev.clientX - gesture.x;
-    const dy = ev.clientY - gesture.y;
-
-    if (!box || box.width === 0 || box.height === 0) {
-      return;
-    }
-
-    if (!gesture.moved && Math.hypot(dx, dy) < TAP_SLOP) {
-      return;
-    }
-
-    gesture.moved = true;
-
-    const controller = this._moving ? this._controller() : undefined;
-
-    if (controller) {
-      this._steerLine = {
-        x1: gesture.x - box.left,
-        y1: gesture.y - box.top,
-        x2: ev.clientX - box.left,
-        y2: ev.clientY - box.top,
-      };
-
-      const command = steerCommand(
-        dx / box.width,
-        dy / box.height,
-        controller.commands
-      );
-
-      if (command) {
-        this._start(command);
-      } else {
-        this._stopHeld();
-      }
-    } else if (isZoomed(gesture.view)) {
-      this._setPictureView(
-        panBy(gesture.view, dx / box.width, dy / box.height)
-      );
-    }
-  };
-
-  private _onStagePointerUp = (ev: PointerEvent) => {
-    if (!this._pointers.delete(ev.pointerId)) {
-      return;
-    }
-
-    const gesture = this._gesture;
-
-    if (this._pointers.size > 0) {
-      return;
-    }
-
-    this._gesture = undefined;
-    this._stopSteering();
-
-    // A tap on the picture shows or hides the controls on a touch screen
-    if (
-      gesture &&
-      !gesture.moved &&
-      ev.type === "pointerup" &&
-      ev.pointerType !== "mouse"
-    ) {
-      if (this._controlsShown && !this._moving) {
-        clearTimeout(this._hideTimer);
-        this._controlsShown = false;
-      } else {
-        this._wake();
-      }
-    }
-  };
-
-  private _stopSteering() {
-    if (this._steerLine) {
-      this._steerLine = undefined;
-      this._stopHeld();
-    }
-  }
-
-  // Ctrl and the wheel, or a trackpad pinch, which browsers send as one,
-  // zoom the picture where the pointer is
-  private _onWheel = (ev: WheelEvent) => {
-    if (!ev.ctrlKey || !this._onPicture(ev)) {
-      return;
-    }
-
-    ev.preventDefault();
-
-    // Lines or pages, from a mouse wheel, count as a step each
-    this._wheeled -= ev.deltaMode === 0 ? ev.deltaY : ev.deltaY * WHEEL_STEP;
-
-    if (Math.abs(this._wheeled) >= WHEEL_STEP) {
-      this._zoomPicture(this._wheeled > 0 ? 1 : -1, this._stagePoint(ev));
-      this._wheeled = 0;
-    }
-  };
-
-  // A double-click or double tap zooms in there, or back to the whole picture
-  private _onDoubleClick = (ev: MouseEvent) => {
-    if (this._moving || !this._onPicture(ev)) {
-      return;
-    }
-
-    const view = this._pictureView(this._active);
-
-    this._setPictureView(
-      isZoomed(view) ? WHOLE : zoomTo(view, 2, this._stagePoint(ev))
-    );
-  };
-
-  private _resetZoom = () => {
-    this._setPictureView(WHOLE);
-  };
-
-  private _toggleHelp = () => {
-    this._helpOpen = !this._helpOpen;
-    this._wake();
-  };
-
-  // Keyboard focus keeps the controls up; a click's focus doesn't
-  private _onFocusIn = (ev: FocusEvent) => {
-    const [target] = ev.composedPath();
-
-    this._focusInside =
-      target instanceof Element && target.matches(":focus-visible");
-
-    if (this._focusInside) {
-      this._wake();
-    }
-  };
-
-  private _onFocusOut = (ev: FocusEvent & { currentTarget: HTMLElement }) => {
-    if (
-      !(ev.relatedTarget instanceof Node) ||
-      !ev.currentTarget.contains(ev.relatedTarget)
-    ) {
-      this._focusInside = false;
-    }
-  };
-
   private _select(index: number) {
     if (index === this._active) {
       return;
     }
 
-    this._stopSteering();
+    this._steering?.halt();
     this._stopHeld();
-    this._gesture = undefined;
     this._active = index;
 
     if (this._moving && !this._controller(index)) {
@@ -1199,10 +924,40 @@ export class CameraViewsCard extends LitElement {
   };
 
   private _toggleMove = () => {
-    this._stopSteering();
+    this._steering?.halt();
     this._stopHeld();
     this._moving = !this._moving;
-    this._wake();
+  };
+
+  private _toggleHelp = () => {
+    this._help?.toggle(this._helpButton);
+  };
+
+  private _wholePicture = () => {
+    this._zoom?.whole();
+  };
+
+  /**
+   * Turns the camera the way a drag or the held arrows steer, one way at a
+   * time, as the cameras the card drives move; ways it can't go are left out.
+   */
+  private _steer = (pan: number, tilt: number) => {
+    const commands = this._controller()?.commands;
+
+    if (!commands) {
+      return;
+    }
+
+    const way = steerDirection(
+      commands.has("left") || commands.has("right") ? pan : 0,
+      commands.has("up") || commands.has("down") ? tilt : 0
+    );
+
+    if (way && commands.has(way)) {
+      this._start(way);
+    } else {
+      this._stopHeld();
+    }
   };
 
   private _press(
@@ -1263,44 +1018,68 @@ export class CameraViewsCard extends LitElement {
     }
   };
 
-  private _stageKeyDown = (ev: KeyboardEvent) => {
-    this._wake();
+  // A double-click or double tap zooms in there, or back to the whole picture
+  private _onDoubleClick = (ev: MouseEvent) => {
+    const stage = this._stage;
+    const zoom = this._zoom;
 
-    if (ev.ctrlKey || ev.metaKey || ev.altKey) {
+    if (
+      this._moving ||
+      !stage ||
+      !zoom ||
+      ev
+        .composedPath()
+        .some((target) => target instanceof Element && target.matches(CONTROLS))
+    ) {
       return;
     }
 
-    const key = normalizeKey(ev.key);
-
-    if (key === "Escape" && this._helpOpen) {
-      this._helpOpen = false;
+    if (zoom.place().scale > WHOLE_SLACK) {
+      zoom.whole();
 
       return;
     }
 
-    // In Move, the arrows turn the camera and + and − zoom its lens while
-    // they're held
-    const zoomBy = ZOOM_KEYS.get(key);
-    const lens = zoomBy === undefined ? undefined : LENS_ZOOM[zoomBy];
+    const box = stage.getBoundingClientRect();
 
-    const command =
-      ARROW_KEYS.get(key) ??
-      (lens && this._controller()?.commands.has(lens) ? lens : undefined);
+    zoom.to(2, {
+      x: (ev.clientX - box.left) / box.width - 0.5,
+      y: (ev.clientY - box.top) / box.height - 0.5,
+    });
+  };
 
-    if (this._moving && command) {
-      ev.preventDefault();
+  private _onKeyDown = (ev: KeyboardEvent) => {
+    const key = shortcutKey(ev, { within: this._stage });
 
-      if (!ev.repeat) {
-        this._start(command);
+    if (key === undefined) {
+      return;
+    }
+
+    // In Move, the arrows turn the camera while they're held
+    if (this._moving && key.startsWith("Arrow")) {
+      if (ev.repeat || this._steering?.key(key, true)) {
+        ev.preventDefault();
       }
 
       return;
     }
 
-    // Otherwise + and − zoom the picture, repeating while held
+    // + and − zoom the lens while held in Move, if it can, and the picture
+    // otherwise, a step a press
+    const zoomBy = ZOOM_KEYS.get(key);
+
     if (zoomBy !== undefined) {
+      const lens = LENS_ZOOM[zoomBy];
+
       ev.preventDefault();
-      this._zoomPicture(zoomBy);
+
+      if (this._moving && this._controller()?.commands.has(lens)) {
+        if (!ev.repeat) {
+          this._start(lens);
+        }
+      } else {
+        this._zoom?.step(zoomBy);
+      }
 
       return;
     }
@@ -1310,34 +1089,34 @@ export class CameraViewsCard extends LitElement {
     }
 
     if (key === "0") {
-      ev.preventDefault();
-      this._resetZoom();
+      this._wholePicture();
     } else if (key === "?") {
-      ev.preventDefault();
       this._toggleHelp();
     } else if (key === "l" && (this._config?.views.length ?? 0) > 1) {
-      ev.preventDefault();
       this._swap();
     } else if (key === "m" && this._controller()) {
-      ev.preventDefault();
       this._toggleMove();
     } else if (key === "f" && this._canFullscreen()) {
-      ev.preventDefault();
       this._toggleFullscreen();
     } else if (key === "Escape" && this._moving) {
       this._toggleMove();
+    } else {
+      return;
     }
+
+    ev.preventDefault();
   };
 
-  private _stageKeyUp = (ev: KeyboardEvent) => {
-    const key = normalizeKey(ev.key);
-    const zoomBy = ZOOM_KEYS.get(key);
+  private _onKeyUp = (ev: KeyboardEvent) => {
+    if (ev.key.startsWith("Arrow")) {
+      this._steering?.key(ev.key, false);
 
-    const command =
-      ARROW_KEYS.get(key) ??
-      (zoomBy === undefined ? undefined : LENS_ZOOM[zoomBy]);
+      return;
+    }
 
-    if (command && this._held === command) {
+    const zoomBy = ZOOM_KEYS.get(ev.key);
+
+    if (zoomBy !== undefined && this._held === LENS_ZOOM[zoomBy]) {
       this._stopHeld();
     }
   };
@@ -1358,7 +1137,9 @@ export class CameraViewsCard extends LitElement {
 
   private _onFullscreenChange = () => {
     this._fullscreen =
-      Boolean(this._card) && document.fullscreenElement === this._card;
+      Boolean(this._card) &&
+      this.renderRoot instanceof ShadowRoot &&
+      this.renderRoot.fullscreenElement === this._card;
 
     if (this._fullscreen) {
       window.addEventListener("resize", this._onFullscreenResize);
@@ -1381,7 +1162,7 @@ export class CameraViewsCard extends LitElement {
     }
   };
 
-  static override styles = cardStyles;
+  static override styles = [unsafeCSS(homeAssistantHost), cardStyles];
 }
 
 export const registerCard = () => {
