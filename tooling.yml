@@ -1,0 +1,11 @@
+---
+# Tool releases this card was last reviewed against. Upkeep's drift job
+# compares each with the newest release and hands a moved one to an agent to
+# review, with the note below.
+tools:
+  - repo: home-assistant/frontend
+    reviewed: "20261125.4"
+    review: Check src against the release. Cover window.loadCardHelpers and createCardElement, the picture-entity card's camera_view, fit_mode and aspect_ratio, getConfigForm with the object selector's multiple, reorder, label_field and fields, getGridOptions, getEntitySuggestion in window.customCards, custom dashboard strategies (ll-strategy-dashboard-*, getConfigElement, getCreateSuggestions, configRequired and window.customStrategies), and hass.formatEntityName and formatEntityState.
+  - repo: home-assistant/core
+    reviewed: 2026.12.0
+    review: Check the PTZ integrations against the release's breaking changes. Cover Reolink's ptz_* and guard_go_to button entities, ptz_preset select and camera translation keys (sub, main, telephoto_*, *_lens_*, snapshots_*), onvif.ptz with ContinuousMove and continuous_duration, amcrest.ptz_control and foscam.ptz with travel_time. Raise homeassistant in hacs.json if the card starts needing the release.
