@@ -160,5 +160,12 @@ npm run watch   # rebuilds dist/camera-views-card.js on every change
 
 `dev/demo.html` and `dev/dashboard.html` run the card and the dashboard in the frontend of the [Home Assistant demo](https://contributors.home-assistant.io/frontend/custom-ui/demo/). Serve the repository with `python3 -m http.server 8765`, and open `http://127.0.0.1:8765/dev/demo.html`. `node dev/screenshots.cjs` takes the screenshots in `docs/`, and `node dev/interaction-check.cjs` drives the card and the dashboard settings and checks what they do.
 
-To release, publish a GitHub release with a tag like `v0.1.0`. The release workflow builds the card and attaches `camera-views-card.js`.
+To release, publish a GitHub release with a tag like `v0.2.0`, or push an annotated tag, whose message becomes the release notes:
+
+```bash
+git tag -a v0.2.0 -m "What changed"
+git push origin v0.2.0
+```
+
+Either way, the release workflow builds the card and attaches `camera-views-card.js`. A tag with a hyphen, like `v0.2.0-beta.1`, is published as a pre-release.
 <!-- ha-marketplace:exclude-end -->

@@ -1,17 +1,29 @@
 name: Release
 
-# Builds the card for each published GitHub release, and attaches the file
-# the Marketplace installs: camera-views-card.js.
+# Builds the card and attaches the file the Marketplace installs,
+# camera-views-card.js, to the release. Either publish a release on GitHub,
+# or push an annotated tag like v1.2.3: the release is then published with
+# the tag's message as its notes.
 on:
   release:
     types: [published]
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: write
 
+# A release published on GitHub also pushes its tag: one run at a time
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,9 +35,18 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VERSION: ${{ github.event.release.tag_name }}
+          VERSION: ${{ env.TAG }}
+      - name: Publish the release for a pushed tag
+        if: github.event_name == 'push'
+        run: |
+          # The checkout of a tag push has no tag object; fetch it for its message
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "The release $TAG exists already"
+          else
+            prerelease=""
+            case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+            gh release create "$TAG" --title "$TAG" --notes-from-tag --verify-tag $prerelease
+          fi
       - name: Attach to the release
         run: gh release upload "$TAG" dist/camera-views-card.js --clobber
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
