@@ -1,0 +1,24 @@
+---
+name: Test
+
+# yamllint disable-line rule:truthy
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: timmo001/workflows/.github/workflows/run-mise-task.yml@959c3945ed9a26f2728c77683a8d42b1d51b5347 # 20261201.0
+    with:
+      task: test
+      install-args: node pnpm

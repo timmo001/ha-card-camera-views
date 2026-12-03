@@ -1,0 +1,14 @@
+---
+name: HACS Validate
+
+# yamllint disable-line rule:truthy
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  validate:
+    uses: timmo001/workflows/.github/workflows/ha-card-validate.yml@959c3945ed9a26f2728c77683a8d42b1d51b5347 # 20261201.0
