@@ -1,0 +1,9 @@
+node_modules
+dist
+package.json
+pnpm-lock.yaml
+.mise
+vendor
+AGENTS.md
+.agents/skills
+skills-lock.json

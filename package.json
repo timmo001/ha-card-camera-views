@@ -1,25 +1,47 @@
 {
   "name": "ha-card-camera-views",
   "version": "0.1.0",
-  "description": "A Home Assistant camera card with several views, such as wide and telephoto, and pan, tilt and zoom controls, plus a camera dashboard.",
-  "type": "module",
   "private": true,
-  "license": "MIT",
+  "type": "module",
+  "description": "A Home Assistant camera card with several views, such as wide and telephoto, and pan, tilt and zoom controls, plus a camera dashboard",
+  "main": "dist/camera-views-card.js",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "watch": "node scripts/build.mjs --watch",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "start": "rolldown -c --watch",
+    "build": "rm -f dist/*.js && rolldown -c",
+    "format": "prettier --write .",
+    "lint": "oxlint",
+    "test": "vitest run --dir src",
+    "publish-to-local": "bash ./scripts/publish-to-local.sh"
   },
+  "author": {
+    "name": "Aidan Timson",
+    "email": "aidan@timmo.dev",
+    "url": "https://timmo.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/timmo001/ha-card-camera-views"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "license": "Apache-2.0",
   "dependencies": {
-    "@mdi/js": "^7.4.47",
-    "lit": "^3.3.3"
+    "@mdi/js": "7.4.47",
+    "home-assistant-js-websocket": "9.9.0",
+    "lit": "3.3.3",
+    "superstruct": "2.0.2"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2",
-    "happy-dom": "^21.0.4",
-    "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
+    "@babel/core": "8.1.5",
+    "@babel/preset-env": "8.1.5",
+    "@oxlint/plugins": "1.96.0",
+    "@rollup/plugin-babel": "7.2.0",
+    "@timmo001/oxlint-rules": "0.7.1",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "prettier": "3.10.1",
+    "rolldown": "1.4.0",
+    "rollup-plugin-serve": "3.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }
