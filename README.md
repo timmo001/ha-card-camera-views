@@ -1,6 +1,6 @@
 # Camera views card
 
-A Home Assistant camera card with more than one view of a camera, such as its wide and telephoto lenses. The other view plays small in a corner: select it, or press <kbd>L</kbd>, to swap them. Cameras that move get **Move**: a direction pad you hold to pan and tilt, zoom buttons, the home position and presets.
+A Home Assistant camera card with more than one view of a camera, such as its wide and telephoto lenses. The other view plays small in a corner: select it, or press <kbd>L</kbd>, to swap them. Cameras that move get **Move**: drag the picture or hold the direction pad to pan and tilt, with zoom buttons, the home position and presets. Any view's picture zooms too, with a pinch or <kbd>Ctrl</kbd> and the wheel.
 
 The controls sit over the picture as translucent buttons, each with its name as a tooltip, and hide when you're not using them.
 
@@ -60,20 +60,27 @@ The **Move** button shows when the view's camera can move:
 - **ONVIF**, **Amcrest** and **Foscam**: set `ptz` to `onvif`, `amcrest` or `foscam` on the view. Home Assistant can't tell whether these cameras move, so the card doesn't show the controls on its own.
 - **Anything else**: write the actions yourself, see [Your own pan, tilt and zoom actions](#your-own-pan-tilt-and-zoom-actions).
 
-Select **Move** (the four arrows) and a direction pad and zoom buttons show over the picture, with **Home** and **Presets** next to it when the camera has them. Hold an arrow, or an arrow key, and the camera moves until you let go. <kbd>+</kbd> and <kbd>-</kbd> zoom. Select **Move** again when you're done.
+Select **Move** and a direction pad and zoom buttons show over the picture, with **Home** and the presets in the bar when the camera has them. Drag the picture and the camera turns the way you drag, with a line from where you pressed, until you let go. Holding an arrow on the pad, or an arrow key, does the same. Select **Done** when you're done.
+
+### Zoom the picture
+
+Any view can be zoomed, up to 800%, whether or not its camera moves: <kbd>Ctrl</kbd> and the wheel, a pinch, a double-click or double tap, or <kbd>+</kbd> and <kbd>-</kbd>. Drag a zoomed picture to move around it. The zoom shows in the bar, and selecting it goes back to the whole picture. Each view keeps its own zoom.
 
 ### Keys
 
-With the picture focused:
+With the picture focused, or select the keyboard button to see them:
 
-| Key                                 | What it does               |
-| ----------------------------------- | -------------------------- |
-| <kbd>L</kbd>                        | Swap to the next view      |
-| <kbd>M</kbd>                        | Open or close Move         |
-| Arrow keys, in Move                 | Move the camera while held |
-| <kbd>+</kbd>, <kbd>-</kbd>, in Move | Zoom while held            |
-| <kbd>F</kbd>                        | Full screen                |
-| <kbd>Esc</kbd>                      | Close the presets, or Move |
+| Key                                 | What it does                                  |
+| ----------------------------------- | --------------------------------------------- |
+| <kbd>L</kbd>                        | Swap to the next view                         |
+| <kbd>M</kbd>                        | Open or close Move                            |
+| Arrow keys, in Move                 | Move the camera while held                    |
+| <kbd>+</kbd>, <kbd>-</kbd>          | Zoom the picture                              |
+| <kbd>+</kbd>, <kbd>-</kbd>, in Move | Zoom the camera's lens, if it can, while held |
+| <kbd>0</kbd>                        | Back to the whole picture                     |
+| <kbd>F</kbd>                        | Full screen                                   |
+| <kbd>?</kbd>                        | The keys and gestures                         |
+| <kbd>Esc</kbd>                      | Close the keys, or Move                       |
 
 ## Options
 

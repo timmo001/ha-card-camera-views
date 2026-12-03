@@ -61,6 +61,43 @@ export const cardStyles = css`
     inset: 0;
   }
 
+  /* The player, which the picture zoom scales and moves */
+  .picture {
+    transform-origin: center;
+  }
+
+  .picture > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The picture takes the presses, so a drag never picks up the image */
+  .slot.main .picture > * {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* A finger scrolls the page over the picture, unless a drag steers or
+     moves the zoomed picture */
+  .stage {
+    touch-action: pan-y;
+  }
+
+  .stage.moving,
+  .stage.zoomed {
+    touch-action: none;
+  }
+
+  .stage.zoomed {
+    cursor: grab;
+  }
+
+  .stage.moving {
+    cursor: crosshair;
+  }
+
   .slot.inset {
     position: absolute;
     z-index: 2;
@@ -277,8 +314,7 @@ export const cardStyles = css`
     color: #000;
   }
 
-  .control:focus-visible,
-  .menu button:focus-visible {
+  .control:focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: 1px;
   }
@@ -435,61 +471,121 @@ export const cardStyles = css`
     transform: translate(0, 50%);
   }
 
-  /* Presets */
-  .menu-anchor {
-    position: relative;
+  /* Buttons with words, such as Move and the presets */
+  .control.labelled {
+    width: auto;
+    min-width: var(--cv-control);
+    gap: 6px;
+    padding: 0 12px;
+    border-radius: calc(var(--cv-control) / 2);
+    font-size: var(--ha-font-size-m, 14px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    white-space: nowrap;
   }
 
-  .menu {
+  .control.labelled svg {
+    margin-inline-start: -2px;
+  }
+
+  /* Home and the presets, in Move: they scroll sideways when there are more
+     than fit */
+  .group.presets {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .group.presets::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Their tooltips would be clipped by the scrolling */
+  .group.presets [data-tip]::after {
+    display: none;
+  }
+
+  /* The line a drag steers along, from where it was pressed */
+  .steer-line {
     position: absolute;
-    right: 0;
-    bottom: calc(100% + 8px);
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .steer-line line {
+    stroke: rgb(255 255 255 / 85%);
+    stroke-width: 3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 60%));
+  }
+
+  .steer-line circle {
+    fill: rgb(255 255 255 / 85%);
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 60%));
+  }
+
+  /* The keys and gestures */
+  .help {
+    position: absolute;
+    top: var(--cv-gap);
+    right: var(--cv-gap);
+    bottom: calc(var(--cv-control) + 3 * var(--cv-gap));
     z-index: 6;
-    display: flex;
-    flex-direction: column;
-    min-width: 160px;
-    max-height: 60cqw;
+    width: min(360px, calc(100% - 2 * var(--cv-gap)));
     overflow-y: auto;
-    padding: 4px;
+    padding: 4px 12px 12px;
     border: 1px solid var(--cv-glass-border);
     border-radius: 12px;
     background: var(--cv-glass-strong);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    color: var(--cv-on-glass);
+    font-size: var(--ha-font-size-s, 13px);
+    line-height: 18px;
+    box-sizing: border-box;
   }
 
-  .menu button {
+  .help-head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 36px;
-    padding: 0 12px 0 8px;
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--cv-on-glass);
+    justify-content: space-between;
+    font-weight: var(--ha-font-weight-medium, 500);
     font-size: var(--ha-font-size-m, 14px);
-    text-align: start;
+  }
+
+  .help-head .control {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .help dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    margin: 4px 0 0;
+  }
+
+  .help dt {
     white-space: nowrap;
-    cursor: pointer;
   }
 
-  .menu button[role="menuitem"] {
-    padding: 0 12px;
+  .help dd {
+    margin: 0;
+    color: rgb(255 255 255 / 80%);
   }
 
-  .menu button:hover {
-    background: var(--cv-glass-hover);
-  }
-
-  .check {
-    display: inline-flex;
-    width: 20px;
-  }
-
-  .check svg {
-    width: 18px;
-    height: 18px;
+  kbd {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1px solid var(--cv-glass-border);
+    border-radius: 4px;
+    background: rgb(255 255 255 / 10%);
+    font-family: inherit;
+    font-size: var(--ha-font-size-xs, 12px);
   }
 
   /* Full screen: the stage and the players take the screen's own shape, so

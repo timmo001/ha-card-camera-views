@@ -92,8 +92,10 @@ describe("CameraViewsCard", () => {
       )
     ).toEqual([0, 0]);
     // The telephoto lens is now the main view, the wide one the inset
-    expect(parents[1]?.classList.contains("main")).toBe(true);
-    expect(parents[0]?.classList.contains("inset")).toBe(true);
+    expect(parents[1]?.closest(".slot")?.classList.contains("main")).toBe(true);
+    expect(parents[0]?.closest(".slot")?.classList.contains("inset")).toBe(
+      true
+    );
   });
 
   it("gives the same players the screen's shape in full screen", async () => {
