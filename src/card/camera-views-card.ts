@@ -115,16 +115,17 @@ const WHEEL_STEP = 50;
 /** The keys and gestures the help lists, as Kestrel's does. */
 const HELP = [
   ["L", "Swap to the next view"],
-  ["M", "Start or end Move, for a camera that moves"],
-  ["Arrows", "In Move, turn the camera while held, or drag the picture"],
+  ["M", "Start or end Move"],
+  ["← ↑ → ↓", "Turn the camera while held, in Move"],
+  ["Drag", "Turn the camera in Move, or move a zoomed picture"],
   ["+ −", "Zoom the picture, or the lens in Move"],
-  ["0", "Back to the whole picture"],
-  ["Ctrl + wheel, pinch", "Zoom the picture where you point"],
+  ["Ctrl + wheel", "Zoom where you point"],
+  ["Pinch", "Zoom where you pinch"],
   ["Double-click", "Zoom in there, or back out"],
-  ["Drag", "Move around a zoomed picture, or turn the camera in Move"],
+  ["0", "The whole picture"],
   ["F", "Full screen"],
-  ["?", "This help"],
-  ["Esc", "Close this help, or end Move"],
+  ["?", "These keys"],
+  ["Esc", "Close these, or end Move"],
 ] as const;
 
 const viewKey = (view: ViewConfig, index: number) => `${index}:${view.entity}`;
@@ -486,11 +487,11 @@ export class CameraViewsCard extends LitElement {
           ${this._renderProblem(active)}
           ${
             this._moving && controller
-              ? this._renderChip(
-                  this._config,
-                  "Drag the picture, or hold an arrow",
-                  insetIndex
-                )
+              ? // The top right is the corner the pad and the zoom buttons
+                // leave free, and the next view is hidden in Move
+                html`<span class="name-chip hint top right"
+                  >Drag the picture, or hold an arrow</span
+                >`
               : this._config.show_name && active.entity
                 ? this._renderChip(this._config, activeName, insetIndex)
                 : nothing
@@ -520,7 +521,7 @@ export class CameraViewsCard extends LitElement {
     `;
   }
 
-  // The name, or the hint in Move, in the corner `name_position` gives it
+  // The name, in the corner `name_position` gives it
   private _renderChip(
     config: CameraViewsCardConfig,
     text: string,
@@ -536,9 +537,7 @@ export class CameraViewsCard extends LitElement {
           ? "top-left"
           : "top-right";
 
-    const [corner, side] = position.split("-");
-    // The pad and the zoom buttons take the bottom corners in Move
-    const vertical = this._moving ? "top" : corner;
+    const [vertical, side] = position.split("-");
 
     const [insetVertical, insetSide] =
       insetIndex === undefined ? [] : config.inset_position.split("-");

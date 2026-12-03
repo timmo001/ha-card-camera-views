@@ -218,6 +218,11 @@ export const cardStyles = css`
     bottom: calc(var(--cv-control) + 3 * var(--cv-gap));
   }
 
+  /* The hint in Move stops short of the pad */
+  .name-chip.hint {
+    max-width: calc(100% - 3 * var(--cv-pad) - 4 * var(--cv-gap));
+  }
+
   /* Along the same edge as the next view, it stops short of it */
   .name-chip.narrow {
     max-width: calc(100% - var(--cv-inset-width) - 3 * var(--cv-gap));
@@ -559,9 +564,9 @@ export const cardStyles = css`
     right: var(--cv-gap);
     bottom: calc(var(--cv-control) + 3 * var(--cv-gap));
     z-index: 6;
-    width: min(360px, calc(100% - 2 * var(--cv-gap)));
+    width: min(400px, calc(100% - 2 * var(--cv-gap)));
     overflow-y: auto;
-    padding: 4px 12px 12px;
+    padding: 0 12px 10px;
     border: 1px solid var(--cv-glass-border);
     border-radius: 12px;
     background: var(--cv-glass-strong);
@@ -589,9 +594,10 @@ export const cardStyles = css`
 
   .help dl {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 6px 12px;
-    margin: 4px 0 0;
+    grid-template-columns: max-content 1fr;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: 0;
   }
 
   .help dt {
