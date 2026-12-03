@@ -21,4 +21,4 @@ jobs:
     uses: timmo001/workflows/.github/workflows/run-mise-task.yml@959c3945ed9a26f2728c77683a8d42b1d51b5347 # 20261201.0
     with:
       task: test
-      install-args: node pnpm
+      install-args: node pnpm uv
