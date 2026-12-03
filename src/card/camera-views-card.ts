@@ -123,6 +123,8 @@ export class CameraViewsCard extends LitElement {
 
   @state() private _fullscreen = false;
 
+  @state() private _fullscreenRatio?: string;
+
   @state() private _helpers?: CardHelpers;
 
   @state() private _controlsShown = true;
@@ -215,6 +217,7 @@ export class CameraViewsCard extends LitElement {
     document.removeEventListener("fullscreenchange", this._onFullscreenChange);
     document.removeEventListener("visibilitychange", this._stopHeld);
     window.removeEventListener("blur", this._stopHeld);
+    window.removeEventListener("resize", this._onFullscreenResize);
   }
 
   protected override willUpdate(changedProperties: PropertyValues): void {
@@ -272,6 +275,43 @@ export class CameraViewsCard extends LitElement {
     return (this._active + 1) % count;
   }
 
+  // In full screen, the screen's own shape, so the picture fills it
+  private _aspectRatio(config: CameraViewsCardConfig) {
+    return this._fullscreenRatio ?? config.aspect_ratio;
+  }
+
+  private _playerConfig(
+    config: CameraViewsCardConfig,
+    entity: string
+  ): PictureEntityCardConfig {
+    return {
+      type: "picture-entity",
+      entity,
+      camera_view: config.camera_view,
+      fit_mode: this._fullscreenRatio ? "contain" : config.fit_mode,
+      aspect_ratio: this._aspectRatio(config),
+      show_name: false,
+      show_state: false,
+      tap_action: { action: "none" },
+      hold_action: { action: "none" },
+      double_tap_action: { action: "none" },
+    };
+  }
+
+  // Changing the shape of a player doesn't restart its stream
+  private _resizePlayers() {
+    if (!this._config) {
+      return;
+    }
+
+    for (const [key, player] of this._players) {
+      // Keys are `<index>:<entity>`
+      const entity = key.slice(key.indexOf(":") + 1);
+
+      player.setConfig(this._playerConfig(this._config, entity));
+    }
+  }
+
   private _player(index: number, view: ViewConfig) {
     const existing = this._players.get(viewKey(view, index));
 
@@ -284,20 +324,9 @@ export class CameraViewsCard extends LitElement {
     }
 
     if (this._helpers) {
-      const config: PictureEntityCardConfig = {
-        type: "picture-entity",
-        entity: view.entity,
-        camera_view: this._config.camera_view,
-        fit_mode: this._config.fit_mode,
-        aspect_ratio: this._config.aspect_ratio,
-        show_name: false,
-        show_state: false,
-        tap_action: { action: "none" },
-        hold_action: { action: "none" },
-        double_tap_action: { action: "none" },
-      };
-
-      const player = this._helpers.createCardElement(config);
+      const player = this._helpers.createCardElement(
+        this._playerConfig(this._config, view.entity)
+      );
 
       player.hass = this.hass;
       this._players.set(viewKey(view, index), player);
@@ -366,7 +395,7 @@ export class CameraViewsCard extends LitElement {
             moving: this._moving,
           })}
           style=${styleMap({
-            "--cv-ratio": String(parseRatio(this._config.aspect_ratio)),
+            "--cv-ratio": String(parseRatio(this._aspectRatio(this._config))),
           })}
           tabindex="0"
           role="group"
@@ -968,6 +997,26 @@ export class CameraViewsCard extends LitElement {
   private _onFullscreenChange = () => {
     this._fullscreen =
       Boolean(this._card) && document.fullscreenElement === this._card;
+
+    if (this._fullscreen) {
+      window.addEventListener("resize", this._onFullscreenResize);
+    } else {
+      window.removeEventListener("resize", this._onFullscreenResize);
+    }
+
+    this._onFullscreenResize();
+  };
+
+  // The screen's shape, which changes when a phone or tablet turns
+  private _onFullscreenResize = () => {
+    const ratio = this._fullscreen
+      ? `${window.innerWidth}:${window.innerHeight}`
+      : undefined;
+
+    if (ratio !== this._fullscreenRatio) {
+      this._fullscreenRatio = ratio;
+      this._resizePlayers();
+    }
   };
 
   static override styles = cardStyles;

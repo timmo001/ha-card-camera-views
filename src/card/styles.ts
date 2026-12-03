@@ -492,18 +492,16 @@ export const cardStyles = css`
     height: 18px;
   }
 
-  /* Full screen: the stage keeps the picture's shape, as large as fits and
-     centered, so the controls stay on the picture rather than the bars
-     around it */
+  /* Full screen: the stage and the players take the screen's own shape, so
+     the picture is as large as the screen allows and the controls sit at its
+     edges */
   ha-card.fullscreen {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     border-radius: 0;
   }
 
   ha-card.fullscreen .stage {
-    width: min(100vw, calc(100dvh * var(--cv-ratio)));
+    width: 100%;
+    height: 100%;
   }
 
   @media (prefers-reduced-motion: reduce) {
