@@ -1,6 +1,6 @@
 /**
- * The bundle's entry point: registers the card, the Cameras dashboard and its
- * settings, and lists them in the card and dashboard pickers.
+ * The bundle's entry point: registers the card and lists it in the card
+ * picker, suggested for camera entities.
  *
  * @packageDocumentation
  */
@@ -11,18 +11,9 @@ import {
   CARD_NAME,
   CARD_TYPE,
   DOCUMENTATION_URL,
-  STRATEGY_DESCRIPTION,
-  STRATEGY_NAME,
-  STRATEGY_TYPE,
 } from "./card/const";
-import { registerStrategy } from "./dashboard/camera-views-strategy";
-import { registerStrategyEditor } from "./dashboard/strategy-editor";
 
 registerCard();
-
-registerStrategy();
-
-registerStrategyEditor();
 
 window.customCards ??= [];
 
@@ -45,18 +36,6 @@ if (!window.customCards.some((card) => card.type === CARD_TYPE)) {
 
       return { config };
     },
-  });
-}
-
-window.customStrategies ??= [];
-
-if (!window.customStrategies.some((entry) => entry.type === STRATEGY_TYPE)) {
-  window.customStrategies.push({
-    type: STRATEGY_TYPE,
-    strategyType: "dashboard",
-    name: STRATEGY_NAME,
-    description: STRATEGY_DESCRIPTION,
-    documentationURL: DOCUMENTATION_URL,
   });
 }
 

@@ -1,12 +1,11 @@
 # Camera views card
 
-A Home Assistant dashboard card (`custom:camera-views-card`) with several views of a camera to swap between and pan, tilt and zoom controls, plus a Cameras dashboard strategy (`custom:camera-views`) with its settings editor. It's written in Lit and TypeScript and built into one module, `dist/camera-views-card.js`, which HACS and manual installs load.
+A Home Assistant dashboard card (`custom:camera-views-card`) with several views of a camera to swap between and pan, tilt and zoom controls. It's written in Lit and TypeScript and built into one module, `dist/camera-views-card.js`, which HACS and manual installs load.
 
 ## Layout
 
-- `src/camera-views-card.ts`: the entry point, which registers everything and lists the card and dashboard in the pickers
+- `src/camera-views-card.ts`: the entry point, which registers the card and lists it in the card picker
 - `src/card/`: the card, its config (superstruct, with the defaults), visual editor form, styles and PTZ controllers
-- `src/dashboard/`: the dashboard strategy, which generates the dashboard, and its settings editor
 - `src/ha/types.ts`: the parts of the frontend's `hass` and dashboard APIs the card uses
 - `*.test.ts` next to the code they test, with the mocked `hass` in `src/test-fixtures.ts`
 - `docs/`: the README screenshots, and the pictures `demo.yaml` uses

@@ -4,19 +4,10 @@ A Home Assistant camera card with more than one view of a camera, such as its wi
 
 The controls sit over the picture as translucent buttons, each with its name as a tooltip, and hide when you're not using them.
 
-It also adds a **Cameras** dashboard: pick your cameras, and choose this card or the built-in picture card for each.
-
 | Light                                                                                                                                                                                                                              | Dark                                                                                                                        |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | ![The card showing a driveway camera, with its telephoto view in the corner and a tooltip over the telephoto button, in the light theme](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/card-light.png) | ![The same card in the dark theme](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/card-dark.png) |
 | ![Move turned on: a translucent direction pad and zoom buttons over the picture](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/card-move-light.png)                                                    | ![Move in the dark theme](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/card-move-dark.png)     |
-
-The Cameras dashboard and its settings:
-
-| Light                                                                                                                                                                                      | Dark                                                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ![A dashboard with a camera views card for the driveway](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/dashboard-light.png)                                    | ![The dashboard in the dark theme](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/dashboard-dark.png)                 |
-| ![The dashboard settings, with a camera picker and a choice of card for each camera](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/dashboard-editor-light.png) | ![The dashboard settings in the dark theme](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/dashboard-editor-dark.png) |
 
 <!-- ha-marketplace:exclude-start -->
 
@@ -123,36 +114,6 @@ views:
 ```
 
 The directions are `up`, `down`, `left`, `right`, `zoom_in` and `zoom_out`, with `stop` and `home`. Only the ones you set get a button. These actions can only be edited in YAML.
-
-## The Cameras dashboard
-
-Go to **Settings** > **Dashboards**, select **Add dashboard** and pick **Cameras** under the community dashboards. Its settings open before it's created:
-
-- **Cameras**: pick each camera and put them in order. Until you change the list, every camera is shown.
-- **Card**: the camera views card or the built-in picture card, for each camera.
-- **More views**: the other views of a camera on the camera views card. A camera's other lens is found for you.
-- **Camera size**: normal, up to three side by side, or large, two side by side. On a narrower screen, fewer fit on a row.
-
-In YAML:
-
-```yaml
-strategy:
-  type: custom:camera-views
-  title: Cameras
-  size: large
-  cameras:
-    - entity: camera.driveway_fluent
-      views:
-        - camera.driveway_telephoto_fluent
-    - entity: camera.garden
-      card: default
-```
-
-| Option    | What it does                                                                                                                                                                       |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`   | The title of the dashboard                                                                                                                                                         |
-| `size`    | `normal` or `large`                                                                                                                                                                |
-| `cameras` | The cameras, each with an `entity`, a `card` (`camera-views` or `default`) and, for `camera-views`, its other `views`. Left out, every camera is shown with the camera views card. |
 
 ## Compatibility
 

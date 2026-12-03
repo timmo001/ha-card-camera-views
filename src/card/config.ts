@@ -1,6 +1,6 @@
 /**
  * The card's configuration, checked and given its defaults, and the camera
- * lookups the card, its editor and the dashboard share.
+ * lookups the card and its card picker suggestion use.
  *
  * @module
  */

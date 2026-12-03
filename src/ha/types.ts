@@ -105,14 +105,6 @@ export interface CustomCardEntry {
   ): { config: LovelaceCardConfig } | null;
 }
 
-export interface CustomStrategyEntry {
-  type: string;
-  strategyType: "dashboard" | "view" | "section";
-  name: string;
-  description: string;
-  documentationURL?: string;
-}
-
 declare global {
   // Set by the build
   var __VERSION__: string;
@@ -120,6 +112,5 @@ declare global {
   interface Window {
     loadCardHelpers?: () => Promise<CardHelpers>;
     customCards?: CustomCardEntry[];
-    customStrategies?: CustomStrategyEntry[];
   }
 }

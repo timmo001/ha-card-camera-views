@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A Home Assistant camera card with several views, such as wide and telephoto, and pan, tilt and zoom controls, plus a camera dashboard",
+  "description": "A Home Assistant camera card with several views, such as wide and telephoto, and pan, tilt and zoom controls",
   "main": "dist/camera-views-card.js",
   "scripts": {
     "start": "rolldown -c --watch",
