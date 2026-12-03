@@ -6,7 +6,7 @@ import type { HomeAssistant } from "./types";
 
 declare const __VERSION__: string;
 
-const DOCS = "https://github.com/timmo001/camera-views-card";
+const DOCS = "https://github.com/timmo001/ha-card-camera-views";
 
 registerCard();
 registerStrategy();

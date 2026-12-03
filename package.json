@@ -1,5 +1,5 @@
 {
-  "name": "camera-views-card",
+  "name": "ha-card-camera-views",
   "version": "0.1.0",
   "description": "A Home Assistant camera card with several views, such as wide and telephoto, and pan, tilt and zoom controls, plus a camera dashboard.",
   "type": "module",

@@ -8,26 +8,26 @@ It also brings a **Cameras** dashboard: pick your cameras, and for each one, cho
 
 | Light | Dark |
 | --- | --- |
-| ![The card showing a driveway camera, with its telephoto view in the corner and a tooltip over the telephoto button, in the light theme](https://raw.githubusercontent.com/timmo001/camera-views-card/main/docs/card-light.png) | ![The same card in the dark theme](https://raw.githubusercontent.com/timmo001/camera-views-card/main/docs/card-dark.png) |
-| ![Move turned on: a translucent direction pad and zoom buttons over the picture](https://raw.githubusercontent.com/timmo001/camera-views-card/main/docs/card-move-light.png) | ![Move in the dark theme](https://raw.githubusercontent.com/timmo001/camera-views-card/main/docs/card-move-dark.png) |
+| ![The card showing a driveway camera, with its telephoto view in the corner and a tooltip over the telephoto button, in the light theme](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/card-light.png) | ![The same card in the dark theme](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/card-dark.png) |
+| ![Move turned on: a translucent direction pad and zoom buttons over the picture](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/card-move-light.png) | ![Move in the dark theme](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/card-move-dark.png) |
 
 The Cameras dashboard and its settings:
 
 | Light | Dark |
 | --- | --- |
-| ![A dashboard with a camera views card for the driveway](https://raw.githubusercontent.com/timmo001/camera-views-card/main/docs/dashboard-light.png) | ![The dashboard in the dark theme](https://raw.githubusercontent.com/timmo001/camera-views-card/main/docs/dashboard-dark.png) |
-| ![The dashboard settings, with a camera picker and a choice of card for each camera](https://raw.githubusercontent.com/timmo001/camera-views-card/main/docs/dashboard-editor-light.png) | ![The dashboard settings in the dark theme](https://raw.githubusercontent.com/timmo001/camera-views-card/main/docs/dashboard-editor-dark.png) |
+| ![A dashboard with a camera views card for the driveway](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/dashboard-light.png) | ![The dashboard in the dark theme](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/dashboard-dark.png) |
+| ![The dashboard settings, with a camera picker and a choice of card for each camera](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/dashboard-editor-light.png) | ![The dashboard settings in the dark theme](https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/dashboard-editor-dark.png) |
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 
-[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=timmo001&repository=camera-views-card&category=plugin)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=timmo001&repository=ha-card-camera-views&category=plugin)
 
-1. Select the badge above, or add `https://github.com/timmo001/camera-views-card` as a custom repository of the type **Dashboard** in the Marketplace.
+1. Select the badge above, or add `https://github.com/timmo001/ha-card-camera-views` as a custom repository of the type **Dashboard** in the Marketplace.
 2. Install **Camera views card**.
 3. Reload your browser.
 
-The Marketplace adds the dashboard resource for you. To install it by hand instead, download `camera-views-card.js` from the [latest release](https://github.com/timmo001/camera-views-card/releases/latest), put it in `www/` in your configuration folder, and add `/local/camera-views-card.js` as a dashboard resource of the type **JavaScript module**.
+The Marketplace adds the dashboard resource for you. To install it by hand instead, download `camera-views-card.js` from the [latest release](https://github.com/timmo001/ha-card-camera-views/releases/latest), put it in `www/` in your configuration folder, and add `/local/camera-views-card.js` as a dashboard resource of the type **JavaScript module**.
 <!-- ha-marketplace:exclude-end -->
 
 ## Add the card
