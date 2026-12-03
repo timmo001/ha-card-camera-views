@@ -1,0 +1,31 @@
+name: Release
+
+# Builds the card for each published GitHub release, and attaches the file
+# the Marketplace installs: camera-views-card.js.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          VERSION: ${{ github.event.release.tag_name }}
+      - name: Attach to the release
+        run: gh release upload "$TAG" dist/camera-views-card.js --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}

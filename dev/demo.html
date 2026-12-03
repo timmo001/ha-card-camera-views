@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Camera views card demo</title>
+  <style>
+    body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+    ha-embed-provider { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-items: start; max-width: 560px; }
+  </style>
+  <script type="module" src="https://demo.home-assistant.io/embed.js"></script>
+  <script type="module" src="../dist/camera-views-card.js"></script>
+</head>
+<body>
+  <ha-embed-provider id="provider">
+    <script type="application/json">
+      [
+        { "entity_id": "camera.driveway", "state": "streaming", "device_id": "driveway", "platform": "reolink",
+          "attributes": { "friendly_name": "Driveway", "entity_picture": "/dev/img/wide.jpg", "supported_features": 2 } },
+        { "entity_id": "camera.driveway_telephoto", "state": "streaming", "device_id": "driveway", "platform": "reolink",
+          "attributes": { "friendly_name": "Driveway telephoto", "entity_picture": "/dev/img/tele.jpg", "supported_features": 2 } },
+        { "entity_id": "camera.garden", "state": "idle",
+          "attributes": { "friendly_name": "Garden", "entity_picture": "/dev/img/garden.jpg", "supported_features": 2 } },
+        { "entity_id": "script.ptz", "state": "off", "attributes": { "friendly_name": "PTZ" } }
+      ]
+    </script>
+    <ha-embed-card id="card" style="grid-column: span 12">
+      <script type="application/json">
+        {
+          "type": "custom:camera-views-card",
+          "camera_view": "auto",
+          "views": [
+            { "entity": "camera.driveway", "name": "Wide",
+              "ptz": {
+                "up": { "action": "perform-action", "perform_action": "script.ptz" },
+                "down": { "action": "perform-action", "perform_action": "script.ptz" },
+                "left": { "action": "perform-action", "perform_action": "script.ptz" },
+                "right": { "action": "perform-action", "perform_action": "script.ptz" },
+                "zoom_in": { "action": "perform-action", "perform_action": "script.ptz" },
+                "zoom_out": { "action": "perform-action", "perform_action": "script.ptz" },
+                "home": { "action": "perform-action", "perform_action": "script.ptz" },
+                "stop": { "action": "perform-action", "perform_action": "script.ptz" }
+              } },
+            { "entity": "camera.driveway_telephoto", "name": "Telephoto" }
+          ]
+        }
+      </script>
+    </ha-embed-card>
+  </ha-embed-provider>
+</body>
+</html>
