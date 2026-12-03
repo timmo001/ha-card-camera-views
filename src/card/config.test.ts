@@ -22,6 +22,7 @@ describe("parseCardConfig", () => {
       { entity: "camera.b", name: "Tele" },
     ]);
     expect(config.inset).toBe(true);
+    expect(config.inset_position).toBe("top-right");
     expect(config.camera_view).toBe("live");
   });
 

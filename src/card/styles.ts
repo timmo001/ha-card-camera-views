@@ -18,6 +18,7 @@ export const cardStyles = css`
     --cv-control: clamp(32px, 9cqw, 40px);
     --cv-pad: clamp(30px, 10cqw, 48px);
     --cv-gap: 8px;
+    --cv-inset-width: clamp(96px, 28%, 256px);
     --cv-motion: 200ms ease-out;
   }
 
@@ -62,10 +63,8 @@ export const cardStyles = css`
 
   .slot.inset {
     position: absolute;
-    right: var(--cv-gap);
-    bottom: var(--cv-gap);
     z-index: 2;
-    width: clamp(96px, 28%, 256px);
+    width: var(--cv-inset-width);
     aspect-ratio: var(--cv-ratio);
     border: 1px solid rgb(255 255 255 / 45%);
     border-radius: 6px;
@@ -82,8 +81,32 @@ export const cardStyles = css`
     overflow: hidden;
   }
 
-  .controls-shown .slot.inset {
+  /* The corner the inset sits in, from inset_position */
+  .slot.inset.top {
+    top: var(--cv-gap);
+  }
+
+  .slot.inset.bottom {
+    bottom: var(--cv-gap);
+  }
+
+  .slot.inset.left {
+    left: var(--cv-gap);
+  }
+
+  .slot.inset.right {
+    right: var(--cv-gap);
+  }
+
+  /* Above the controls while they show */
+  .controls-shown .slot.inset.bottom {
     bottom: calc(var(--cv-control) + 3 * var(--cv-gap));
+  }
+
+  /* Tooltips go below an inset at the top, inside the picture */
+  .slot.inset.top[data-tip]::after {
+    top: calc(100% + 8px);
+    bottom: auto;
   }
 
   .slot.inset:hover,
@@ -135,6 +158,16 @@ export const cardStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
     pointer-events: none;
+  }
+
+  /* In the other top corner when the inset is at the top */
+  .name-chip.left {
+    right: auto;
+    left: var(--cv-gap);
+  }
+
+  .name-chip.beside-inset {
+    max-width: calc(100% - var(--cv-inset-width) - 3 * var(--cv-gap));
   }
 
   .problem {
@@ -459,24 +492,18 @@ export const cardStyles = css`
     height: 18px;
   }
 
+  /* Full screen: the stage keeps the picture's shape, as large as fits and
+     centered, so the controls stay on the picture rather than the bars
+     around it */
   ha-card.fullscreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 0;
   }
 
   ha-card.fullscreen .stage {
-    height: 100%;
-    aspect-ratio: auto;
-  }
-
-  ha-card.fullscreen .slot.main {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  ha-card.fullscreen .slot.main > * {
-    width: min(100%, calc(100dvh * var(--cv-ratio)));
-    height: auto;
+    width: min(100vw, calc(100dvh * var(--cv-ratio)));
   }
 
   @media (prefers-reduced-motion: reduce) {

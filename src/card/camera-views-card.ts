@@ -386,7 +386,20 @@ export class CameraViewsCard extends LitElement {
           ${this._renderProblem(active)}
           ${
             this._config.show_name && active.entity
-              ? html`<span class="name-chip">${activeName}</span>`
+              ? html`<span
+                  class=${classMap({
+                    "name-chip": true,
+                    // The other top corner from an inset at the top right
+                    left:
+                      this._config.inset &&
+                      views.length > 1 &&
+                      this._config.inset_position === "top-right",
+                    "beside-inset":
+                      insetIndex !== undefined &&
+                      this._config.inset_position.startsWith("top"),
+                  })}
+                  >${activeName}</span
+                >`
               : nothing
           }
           ${this._moving && controller ? this._renderMove(controller) : nothing}
@@ -431,16 +444,28 @@ export class CameraViewsCard extends LitElement {
 
     const name = viewName(this.hass, view, stateObj);
 
+    const [vertical, horizontal] = (
+      this._config?.inset_position ?? "top-right"
+    ).split("-");
+
     // One template for the main view and the inset, so a swap only changes
     // the slot's class and keeps its player where it is: moving a player
     // restarts its stream
     return html`<div
-      class=${classMap({ slot: true, main: isMain, inset: isInset })}
+      class=${classMap({
+        slot: true,
+        main: isMain,
+        inset: isInset,
+        [vertical]: isInset,
+        [horizontal]: isInset,
+      })}
       role=${ifDefined(isInset ? "button" : undefined)}
       tabindex=${ifDefined(isInset ? "0" : undefined)}
       aria-label=${ifDefined(isInset ? `Show ${name}` : undefined)}
       data-tip=${ifDefined(isInset ? `Show ${name} (L)` : undefined)}
-      data-tip-pos=${ifDefined(isInset ? "end" : undefined)}
+      data-tip-pos=${ifDefined(
+        isInset ? (horizontal === "left" ? "start" : "end") : undefined
+      )}
       @click=${isInset ? this._swap : nothing}
       @keydown=${isInset ? this._insetKeyDown : nothing}
     >

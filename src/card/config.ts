@@ -35,6 +35,13 @@ export const PTZ_MODES = [
 
 export type PtzMode = (typeof PTZ_MODES)[number];
 
+export const INSET_POSITIONS = [
+  "top-right",
+  "top-left",
+  "bottom-right",
+  "bottom-left",
+] as const;
+
 const computeDomain = (entityId: string) => entityId.split(".", 1)[0];
 
 const baseLovelaceCardConfig = object({
@@ -110,6 +117,7 @@ const cardConfigStruct = assign(
       (views) => views.length > 0 || "Add at least one camera under `views`"
     ),
     inset: defaulted(boolean(), true),
+    inset_position: defaulted(enums(INSET_POSITIONS), "top-right"),
     show_name: defaulted(boolean(), true),
     camera_view: defaulted(enums(["live", "auto"]), "live"),
     fit_mode: defaulted(enums(["contain", "cover"]), "contain"),

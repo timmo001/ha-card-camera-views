@@ -57,7 +57,7 @@ views:
 
 Each view is a camera entity. They don't have to be the same camera: any cameras you want to swap between work.
 
-The first view plays large. With `inset`, the next one plays small in the bottom corner, and selecting it swaps them. The view buttons in the bottom left pick any view: a telescope for a telephoto lens, a camera for the others, or the `icon` you give a view. Both views play at once, so a swap is instant; turn `inset` off to play one stream at a time.
+The first view plays large. With `inset`, the next one plays small in the top right corner, or the one you set with `inset_position`, and selecting it swaps them. The view buttons in the bottom left pick any view: a telescope for a telephoto lens, a camera for the others, or the `icon` you give a view. Both views play at once, so a swap is instant; turn `inset` off to play one stream at a time.
 
 The controls show while the pointer is over the picture, and hide a few seconds after it stops. On a touch screen, tap the picture to show or hide them. Hover over a button, or reach it with the keyboard, to see what it does.
 
@@ -86,14 +86,15 @@ With the picture focused:
 
 ## Options
 
-| Option         | Default   | What it does                                                                                                      |
-| -------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
-| `views`        |           | The views, each with an `entity`, and an optional `name`, `icon` and `ptz`. A view can also be just an entity ID. |
-| `inset`        | `true`    | Play the next view small in the corner                                                                            |
-| `show_name`    | `true`    | Show the name of the view on the picture                                                                          |
-| `camera_view`  | `live`    | `live` for the stream, `auto` for snapshots every few seconds                                                     |
-| `fit_mode`     | `contain` | `contain` shows the whole picture, `cover` fills the card                                                         |
-| `aspect_ratio` | `16:9`    | The shape of the picture, like `16:9` or `4:3`                                                                    |
+| Option           | Default     | What it does                                                                                                      |
+| ---------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| `views`          |             | The views, each with an `entity`, and an optional `name`, `icon` and `ptz`. A view can also be just an entity ID. |
+| `inset`          | `true`      | Play the next view small in a corner                                                                              |
+| `inset_position` | `top-right` | The corner it plays in: `top-right`, `top-left`, `bottom-right` or `bottom-left`                                  |
+| `show_name`      | `true`      | Show the name of the view on the picture                                                                          |
+| `camera_view`    | `live`      | `live` for the stream, `auto` for snapshots every few seconds                                                     |
+| `fit_mode`       | `contain`   | `contain` shows the whole picture, `cover` fills the card                                                         |
+| `aspect_ratio`   | `16:9`      | The shape of the picture, like `16:9` or `4:3`                                                                    |
 
 `ptz` on a view is `auto` (the default), `none`, `onvif`, `amcrest`, `foscam` or your own actions.
 

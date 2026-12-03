@@ -14,7 +14,14 @@ import {
   type as looseObject,
 } from "superstruct";
 import type { LovelaceCardConfig } from "../ha/types";
-import { PTZ_MODES, type PtzMode } from "./config";
+import { INSET_POSITIONS, PTZ_MODES, type PtzMode } from "./config";
+
+const INSET_POSITION_LABELS = {
+  "top-right": "Top right",
+  "top-left": "Top left",
+  "bottom-right": "Bottom right",
+  "bottom-left": "Bottom left",
+} satisfies Record<(typeof INSET_POSITIONS)[number], string>;
 
 const PTZ_LABELS = {
   auto: "Automatic (Reolink)",
@@ -26,7 +33,8 @@ const PTZ_LABELS = {
 
 const LABELS = new Map([
   ["views", "Views"],
-  ["inset", "Show the next view in the corner"],
+  ["inset", "Show the next view in a corner"],
+  ["inset_position", "Corner of the next view"],
   ["show_name", "Show the name on the picture"],
   ["camera_view", "Camera view"],
   ["fit_mode", "Fit"],
@@ -100,6 +108,19 @@ export const cardConfigForm = {
         { name: "inset", default: true, selector: { boolean: {} } },
         { name: "show_name", default: true, selector: { boolean: {} } },
       ],
+    },
+    {
+      name: "inset_position",
+      default: "top-right",
+      selector: {
+        select: {
+          mode: "dropdown",
+          options: INSET_POSITIONS.map((value) => ({
+            value,
+            label: INSET_POSITION_LABELS[value],
+          })),
+        },
+      },
     },
     {
       type: "grid",
