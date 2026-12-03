@@ -1,0 +1,54 @@
+---
+# Live demo on https://timmo.dev/demos/ha-card-camera-views, rendered with
+# Home Assistant's embed components against mocked entities. It's read from
+# each release, so it has to match that release's card.
+#
+# The pictures are stills from docs/demo/. The views use snapshots, and PTZ
+# runs a mocked script, since there's no camera behind them.
+entities:
+  - entity_id: camera.driveway
+    state: streaming
+    attributes:
+      friendly_name: Driveway
+      entity_picture: https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/demo/wide.jpg
+      supported_features: 2
+  - entity_id: camera.driveway_telephoto
+    state: streaming
+    attributes:
+      friendly_name: Driveway telephoto
+      entity_picture: https://raw.githubusercontent.com/timmo001/ha-card-camera-views/main/docs/demo/tele.jpg
+      supported_features: 2
+  - entity_id: script.ptz
+    state: "off"
+    attributes:
+      friendly_name: PTZ
+cards:
+  - type: custom:camera-views-card
+    camera_view: auto
+    views:
+      - entity: camera.driveway
+        name: Wide
+        ptz:
+          up:
+            action: perform-action
+            perform_action: script.ptz
+          down:
+            action: perform-action
+            perform_action: script.ptz
+          left:
+            action: perform-action
+            perform_action: script.ptz
+          right:
+            action: perform-action
+            perform_action: script.ptz
+          zoom_in:
+            action: perform-action
+            perform_action: script.ptz
+          zoom_out:
+            action: perform-action
+            perform_action: script.ptz
+          stop:
+            action: perform-action
+            perform_action: script.ptz
+      - entity: camera.driveway_telephoto
+        name: Telephoto
