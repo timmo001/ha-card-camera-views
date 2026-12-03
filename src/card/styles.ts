@@ -36,7 +36,7 @@ export const cardStyles = css`
        moves the zoomed picture */
     touch-action: pan-y;
 
-    /* Everything over the picture, Groundwork's bar, its handle and the
+    /* Everything over the picture, Groundwork's controls, its handle and the
        pad, is dark glass with white text, whatever the theme */
     --gw-overlay-controls-background: var(--cv-glass);
     --gw-overlay-controls-fill: rgb(255 255 255 / 12%);
@@ -255,6 +255,65 @@ export const cardStyles = css`
     display: inline-flex;
   }
 
+  /* In a button, an icon takes the button's own icon size, so it sits in
+     the middle */
+  gw-button .icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  gw-button ha-icon {
+    --mdc-icon-size: var(--gw-icon-size);
+  }
+
+  /* The bar lays the controls out but isn't drawn: each control is its own
+     glass button over the picture, and the views share one pill */
+  .controls[data-over] {
+    padding: var(--cv-gap)
+      max(
+        var(--cv-gap),
+        env(safe-area-inset-left, 0px),
+        env(safe-area-inset-right, 0px)
+      )
+      max(var(--cv-gap), env(safe-area-inset-bottom, 0px));
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .controls > gw-button::part(button),
+  .controls::part(expand),
+  .views {
+    background-color: var(--cv-glass);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .views {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--gw-radius-pill);
+  }
+
+  .views gw-button::part(button) {
+    background-color: transparent;
+  }
+
+  .controls gw-button::part(button):hover {
+    background-image: linear-gradient(var(--gw-color-fill-neutral-hovered) 0 0);
+  }
+
+  .controls gw-button::part(button):active {
+    background-image: linear-gradient(var(--gw-color-fill-neutral-pressed) 0 0);
+  }
+
+  /* The view showing, and Move while it's on, are solid white */
+  .controls gw-button[pressed]::part(button) {
+    color: #000;
+    background-color: #fff;
+    background-image: none;
+  }
+
   /* The line a drag steers along, from where it was pressed */
   .steer-line {
     position: absolute;
@@ -277,7 +336,8 @@ export const cardStyles = css`
     filter: drop-shadow(0 1px 2px rgb(0 0 0 / 60%));
   }
 
-  /* Move: a direction pad and the lens zoom over the picture, above the bar */
+  /* Move: a direction pad and the lens zoom over the picture, above the
+     controls */
   .dpad,
   .lens {
     position: absolute;

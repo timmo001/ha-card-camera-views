@@ -2,7 +2,7 @@
 
 A Home Assistant camera card with more than one view of a camera, such as its wide and telephoto lenses. The other view plays small in a corner: select it, or press <kbd>L</kbd>, to swap them. Cameras that move get **Move**: drag the picture or hold the direction pad to pan and tilt, with zoom buttons, the home position and presets. Any view's picture zooms too, with a pinch or <kbd>Ctrl</kbd> and the wheel.
 
-The controls sit in a translucent bar over the picture, each button with its name as a tooltip. The bar slides away when you're not using it and leaves a handle to bring it back. The card follows your dashboard's theme.
+The controls are translucent buttons over the picture, each with its name as a tooltip. They slide away when you're not using them and leave a handle to bring them back. The card follows your dashboard's theme. The card follows your dashboard's theme.
 
 | Light                                                                                                                                                                                                                              | Dark                                                                                                                        |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +52,7 @@ Each view is a camera entity. They don't have to be the same camera: any cameras
 
 The first view plays large. With `inset`, the next one plays small in the top right corner, or the one you set with `inset_position`, and selecting it swaps them. The view buttons in the bottom left pick any view: a telescope for a telephoto lens, a camera for the others, or the `icon` you give a view. Both views play at once, so a swap is instant; turn `inset` off to play one stream at a time.
 
-The controls show while the pointer is over the picture, and slide away a few seconds after it stops. On a touch screen, tap the picture, swipe up or select the handle at the bottom to bring them back, and tap again or pull the bar down to hide them. Hover over a button, or reach it with the keyboard, to see what it does.
+The controls show while the pointer is over the picture, and slide away a few seconds after it stops. On a touch screen, tap the picture, swipe up or select the handle at the bottom to bring them back, and tap again or pull them down to hide them. Hover over a button, or reach it with the keyboard, to see what it does.
 
 ### Pan, tilt and zoom
 
@@ -62,11 +62,11 @@ The **Move** button shows when the view's camera can move:
 - **ONVIF**, **Amcrest** and **Foscam**: set `ptz` to `onvif`, `amcrest` or `foscam` on the view. Home Assistant can't tell whether these cameras move, so the card doesn't show the controls on its own.
 - **Anything else**: write the actions yourself, see [Your own pan, tilt and zoom actions](#your-own-pan-tilt-and-zoom-actions).
 
-Select **Move** and a direction pad and zoom buttons show over the picture, with **Home** and the presets in the bar when the camera has them. Drag the picture and the camera turns the way you drag, with a line from where you pressed, until you let go. Holding an arrow on the pad, or an arrow key, does the same. Select **Done** when you're done.
+Select **Move** and a direction pad and zoom buttons show over the picture, with **Home** and the presets along the bottom when the camera has them. Drag the picture and the camera turns the way you drag, with a line from where you pressed, until you let go. Holding an arrow on the pad, or an arrow key, does the same. Select **Done** when you're done.
 
 ### Zoom the picture
 
-Any view can be zoomed, up to 800%, whether or not its camera moves: <kbd>Ctrl</kbd> and the wheel, a pinch, a double-click or double tap, or <kbd>+</kbd> and <kbd>-</kbd>. Drag a zoomed picture to move around it. The zoom shows in the bar, and selecting it goes back to the whole picture. Each view keeps its own zoom.
+Any view can be zoomed, up to 800%, whether or not its camera moves: <kbd>Ctrl</kbd> and the wheel, a pinch, a double-click or double tap, or <kbd>+</kbd> and <kbd>-</kbd>. Drag a zoomed picture to move around it. The zoom shows as a button along the bottom, and selecting it goes back to the whole picture. Each view keeps its own zoom.
 
 ### Keys
 

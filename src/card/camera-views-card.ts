@@ -720,21 +720,27 @@ export class CameraViewsCard extends LitElement {
     return html`<gw-control-bar class="controls" label="Camera controls">
       ${
         views.length > 1
-          ? views.map((view, index) => {
-              const name = viewName(hass, view, hass.states[view.entity]);
+          ? html`<div
+              slot="start"
+              class="views"
+              role="group"
+              aria-label="Views"
+            >
+              ${views.map((view, index) => {
+                const name = viewName(hass, view, hass.states[view.entity]);
 
-              return html`<gw-button
-                slot="start"
-                variant="neutral"
-                appearance="plain"
-                labels="hide"
-                toggle
-                .pressed=${index === this._active}
-                @click=${() => this._select(index)}
-              >
-                ${this._viewIcon(view, name)}${name}
-              </gw-button>`;
-            })
+                return html`<gw-button
+                  variant="neutral"
+                  appearance="plain"
+                  labels="hide"
+                  toggle
+                  .pressed=${index === this._active}
+                  @click=${() => this._select(index)}
+                >
+                  ${this._viewIcon(view, name)}${name}
+                </gw-button>`;
+              })}
+            </div>`
           : nothing
       }
       ${
@@ -761,7 +767,7 @@ export class CameraViewsCard extends LitElement {
           ? html`<gw-button
               slot="end"
               variant="neutral"
-              appearance=${this._moving ? "filled" : "plain"}
+              appearance="plain"
               toggle
               .pressed=${this._moving}
               icon=${mdiArrowAll}
