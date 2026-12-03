@@ -2,7 +2,7 @@
 
 A Home Assistant camera card with more than one view of a camera, such as its wide and telephoto lenses. The other view plays small in a corner: select it, or press <kbd>L</kbd>, to swap them. Cameras that move get **Move**: drag the picture or hold the direction pad to pan and tilt, with zoom buttons, the home position and presets. Any view's picture zooms too, with a pinch or <kbd>Ctrl</kbd> and the wheel.
 
-The controls sit over the picture as translucent buttons, each with its name as a tooltip, and hide when you're not using them.
+The controls sit in a translucent bar over the picture, each button with its name as a tooltip. The bar slides away when you're not using it and leaves a handle to bring it back. The card follows your dashboard's theme.
 
 | Light                                                                                                                                                                                                                              | Dark                                                                                                                        |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -33,7 +33,9 @@ The Marketplace adds the dashboard resource for you.
 
 ## Add the card
 
-Edit a dashboard, select **Add card** and pick **Camera views** under the community cards. It starts with a camera and its other lens, if it has one, and you set the rest in the visual editor. Picking a camera entity in the card picker suggests the card too.
+Edit a dashboard, select **Add card** and pick **Camera views** under the community cards. It starts with a camera and its other lens, if it has one. Picking a camera entity in the card picker suggests the card too.
+
+The visual editor is laid out like the tile card's. **Views** lists the views: drag one to reorder it, or select it to set its camera, name, icon and pan, tilt and zoom. **Corner view**, **Name** and **Picture** hold the rest of the options. It saves only what you change from the defaults.
 
 ```yaml
 type: custom:camera-views-card
@@ -50,7 +52,7 @@ Each view is a camera entity. They don't have to be the same camera: any cameras
 
 The first view plays large. With `inset`, the next one plays small in the top right corner, or the one you set with `inset_position`, and selecting it swaps them. The view buttons in the bottom left pick any view: a telescope for a telephoto lens, a camera for the others, or the `icon` you give a view. Both views play at once, so a swap is instant; turn `inset` off to play one stream at a time.
 
-The controls show while the pointer is over the picture, and hide a few seconds after it stops. On a touch screen, tap the picture to show or hide them. Hover over a button, or reach it with the keyboard, to see what it does.
+The controls show while the pointer is over the picture, and slide away a few seconds after it stops. On a touch screen, tap the picture, swipe up or select the handle at the bottom to bring them back, and tap again or pull the bar down to hide them. Hover over a button, or reach it with the keyboard, to see what it does.
 
 ### Pan, tilt and zoom
 
@@ -140,6 +142,6 @@ mise run check
 
 `mise run check` lints, checks formatting, runs the tests and builds `dist/camera-views-card.js`. `pnpm start` rebuilds on every change and serves `dist/` on port 4000, and `pnpm publish-to-local` copies a build to a Home Assistant instance over SSH, set in `.env` (see `.env.example`).
 
-To release, publish a GitHub release with a tag like `v0.2.0`. The Release workflow builds the card and attaches `camera-views-card.js`.
+To release, bump `version` in `package.json`, then publish a GitHub release with a tag like `0.4.0`. The Release workflow builds the card and attaches `camera-views-card.js`.
 
 <!-- ha-marketplace:exclude-end -->
