@@ -42,6 +42,11 @@ export const INSET_POSITIONS = [
   "bottom-left",
 ] as const;
 
+export type CornerPosition = (typeof INSET_POSITIONS)[number];
+
+// Automatic is the top right, or the top left when the next view is there
+export const NAME_POSITIONS = ["auto", ...INSET_POSITIONS] as const;
+
 const computeDomain = (entityId: string) => entityId.split(".", 1)[0];
 
 const baseLovelaceCardConfig = object({
@@ -119,6 +124,7 @@ const cardConfigStruct = assign(
     inset: defaulted(boolean(), true),
     inset_position: defaulted(enums(INSET_POSITIONS), "top-right"),
     show_name: defaulted(boolean(), true),
+    name_position: defaulted(enums(NAME_POSITIONS), "auto"),
     camera_view: defaulted(enums(["live", "auto"]), "live"),
     fit_mode: defaulted(enums(["contain", "cover"]), "contain"),
     aspect_ratio: defaulted(string(), "16:9"),

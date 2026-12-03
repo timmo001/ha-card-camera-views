@@ -23,6 +23,7 @@ describe("parseCardConfig", () => {
     ]);
     expect(config.inset).toBe(true);
     expect(config.inset_position).toBe("top-right");
+    expect(config.name_position).toBe("auto");
     expect(config.camera_view).toBe("live");
   });
 

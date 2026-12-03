@@ -14,14 +14,32 @@ import {
   type as looseObject,
 } from "superstruct";
 import type { LovelaceCardConfig } from "../ha/types";
-import { INSET_POSITIONS, PTZ_MODES, type PtzMode } from "./config";
+import {
+  INSET_POSITIONS,
+  NAME_POSITIONS,
+  PTZ_MODES,
+  type PtzMode,
+} from "./config";
 
-const INSET_POSITION_LABELS = {
+const POSITION_LABELS = {
+  auto: "Automatic",
   "top-right": "Top right",
   "top-left": "Top left",
   "bottom-right": "Bottom right",
   "bottom-left": "Bottom left",
-} satisfies Record<(typeof INSET_POSITIONS)[number], string>;
+} satisfies Record<(typeof NAME_POSITIONS)[number], string>;
+
+const positionSelector = (
+  positions: readonly (keyof typeof POSITION_LABELS)[]
+) => ({
+  select: {
+    mode: "dropdown",
+    options: positions.map((value) => ({
+      value,
+      label: POSITION_LABELS[value],
+    })),
+  },
+});
 
 const PTZ_LABELS = {
   auto: "Automatic (Reolink)",
@@ -36,6 +54,7 @@ const LABELS = new Map([
   ["inset", "Show the next view in a corner"],
   ["inset_position", "Corner of the next view"],
   ["show_name", "Show the name on the picture"],
+  ["name_position", "Corner of the name"],
   ["camera_view", "Camera view"],
   ["fit_mode", "Fit"],
   ["aspect_ratio", "Aspect ratio"],
@@ -49,6 +68,10 @@ const HELPERS = new Map([
   [
     "inset",
     "Plays the next view small in a corner. Select it, or press L, to swap.",
+  ],
+  [
+    "name_position",
+    "Automatic is the top right, or the top left when the next view is there.",
   ],
   ["aspect_ratio", "Like 16:9 or 4:3."],
 ]);
@@ -110,17 +133,20 @@ export const cardConfigForm = {
       ],
     },
     {
-      name: "inset_position",
-      default: "top-right",
-      selector: {
-        select: {
-          mode: "dropdown",
-          options: INSET_POSITIONS.map((value) => ({
-            value,
-            label: INSET_POSITION_LABELS[value],
-          })),
+      type: "grid",
+      name: "",
+      schema: [
+        {
+          name: "inset_position",
+          default: "top-right",
+          selector: positionSelector(INSET_POSITIONS),
         },
-      },
+        {
+          name: "name_position",
+          default: "auto",
+          selector: positionSelector(NAME_POSITIONS),
+        },
+      ],
     },
     {
       type: "grid",

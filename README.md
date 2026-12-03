@@ -84,15 +84,16 @@ With the picture focused, or select the keyboard button to see them:
 
 ## Options
 
-| Option           | Default     | What it does                                                                                                      |
-| ---------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| `views`          |             | The views, each with an `entity`, and an optional `name`, `icon` and `ptz`. A view can also be just an entity ID. |
-| `inset`          | `true`      | Play the next view small in a corner                                                                              |
-| `inset_position` | `top-right` | The corner it plays in: `top-right`, `top-left`, `bottom-right` or `bottom-left`                                  |
-| `show_name`      | `true`      | Show the name of the view on the picture                                                                          |
-| `camera_view`    | `live`      | `live` for the stream, `auto` for snapshots every few seconds                                                     |
-| `fit_mode`       | `contain`   | `contain` shows the whole picture, `cover` fills the card                                                         |
-| `aspect_ratio`   | `16:9`      | The shape of the picture, like `16:9` or `4:3`                                                                    |
+| Option           | Default     | What it does                                                                                                                                                                       |
+| ---------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `views`          |             | The views, each with an `entity`, and an optional `name`, `icon` and `ptz`. A view can also be just an entity ID.                                                                  |
+| `inset`          | `true`      | Play the next view small in a corner                                                                                                                                               |
+| `inset_position` | `top-right` | The corner it plays in: `top-right`, `top-left`, `bottom-right` or `bottom-left`                                                                                                   |
+| `show_name`      | `true`      | Show the name of the view on the picture                                                                                                                                           |
+| `name_position`  | `auto`      | The corner the name sits in: `auto` (the top right, or the top left when the next view is there), or a corner like `inset_position`. In the next view's corner, it sits beside it. |
+| `camera_view`    | `live`      | `live` for the stream, `auto` for snapshots every few seconds                                                                                                                      |
+| `fit_mode`       | `contain`   | `contain` shows the whole picture, `cover` fills the card                                                                                                                          |
+| `aspect_ratio`   | `16:9`      | The shape of the picture, like `16:9` or `4:3`                                                                                                                                     |
 
 `ptz` on a view is `auto` (the default), `none`, `onvif`, `amcrest`, `foscam` or your own actions.
 

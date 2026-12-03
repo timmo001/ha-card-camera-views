@@ -486,31 +486,13 @@ export class CameraViewsCard extends LitElement {
           ${this._renderProblem(active)}
           ${
             this._moving && controller
-              ? html`<span
-                  class=${classMap({
-                    "name-chip": true,
-                    left:
-                      this._config.inset &&
-                      views.length > 1 &&
-                      this._config.inset_position === "top-right",
-                  })}
-                  >Drag the picture, or hold an arrow</span
-                >`
+              ? this._renderChip(
+                  this._config,
+                  "Drag the picture, or hold an arrow",
+                  insetIndex
+                )
               : this._config.show_name && active.entity
-                ? html`<span
-                    class=${classMap({
-                      "name-chip": true,
-                      // The other top corner from an inset at the top right
-                      left:
-                        this._config.inset &&
-                        views.length > 1 &&
-                        this._config.inset_position === "top-right",
-                      "beside-inset":
-                        insetIndex !== undefined &&
-                        this._config.inset_position.startsWith("top"),
-                    })}
-                    >${activeName}</span
-                  >`
+                ? this._renderChip(this._config, activeName, insetIndex)
                 : nothing
           }
           ${
@@ -536,6 +518,43 @@ export class CameraViewsCard extends LitElement {
         </div>
       </ha-card>
     `;
+  }
+
+  // The name, or the hint in Move, in the corner `name_position` gives it
+  private _renderChip(
+    config: CameraViewsCardConfig,
+    text: string,
+    insetIndex?: number
+  ) {
+    const position =
+      config.name_position !== "auto"
+        ? config.name_position
+        : // The other top corner from the next view at the top right
+          config.inset &&
+            config.views.length > 1 &&
+            config.inset_position === "top-right"
+          ? "top-left"
+          : "top-right";
+
+    const [corner, side] = position.split("-");
+    // The pad and the zoom buttons take the bottom corners in Move
+    const vertical = this._moving ? "top" : corner;
+
+    const [insetVertical, insetSide] =
+      insetIndex === undefined ? [] : config.inset_position.split("-");
+
+    return html`<span
+      class=${classMap({
+        "name-chip": true,
+        [vertical]: true,
+        [side]: true,
+        // Along the same edge as the next view, it stops short of it, or
+        // sits beside it in the same corner
+        narrow: insetVertical === vertical,
+        "beside-inset": insetVertical === vertical && insetSide === side,
+      })}
+      >${text}</span
+    >`;
   }
 
   private _pictureView(index: number): PictureView {

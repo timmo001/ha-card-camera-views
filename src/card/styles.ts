@@ -181,8 +181,6 @@ export const cardStyles = css`
 
   .name-chip {
     position: absolute;
-    top: var(--cv-gap);
-    right: var(--cv-gap);
     z-index: 1;
     max-width: calc(100% - 16px);
     padding: 4px 8px;
@@ -195,16 +193,43 @@ export const cardStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
     pointer-events: none;
+    transition: bottom var(--cv-motion);
   }
 
-  /* In the other top corner when the inset is at the top */
+  /* The corner the name sits in, from name_position */
+  .name-chip.top {
+    top: var(--cv-gap);
+  }
+
+  .name-chip.bottom {
+    bottom: var(--cv-gap);
+  }
+
   .name-chip.left {
-    right: auto;
     left: var(--cv-gap);
   }
 
-  .name-chip.beside-inset {
+  .name-chip.right {
+    right: var(--cv-gap);
+  }
+
+  /* Above the controls while they show */
+  .controls-shown .name-chip.bottom {
+    bottom: calc(var(--cv-control) + 3 * var(--cv-gap));
+  }
+
+  /* Along the same edge as the next view, it stops short of it */
+  .name-chip.narrow {
     max-width: calc(100% - var(--cv-inset-width) - 3 * var(--cv-gap));
+  }
+
+  /* In the same corner, it sits beside it */
+  .name-chip.beside-inset.left {
+    left: calc(var(--cv-inset-width) + 2 * var(--cv-gap));
+  }
+
+  .name-chip.beside-inset.right {
+    right: calc(var(--cv-inset-width) + 2 * var(--cv-gap));
   }
 
   .problem {
