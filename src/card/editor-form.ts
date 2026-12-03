@@ -1,31 +1,62 @@
-import { PTZ_MODES } from "./types";
+/**
+ * The card's visual editor, as a form the frontend renders from
+ * `getConfigForm()`. Views written as entity ids and PTZ written as actions
+ * are only edited in YAML.
+ *
+ * @module
+ */
+import {
+  array,
+  assert,
+  enums,
+  optional,
+  string,
+  type as looseObject,
+} from "superstruct";
+import type { LovelaceCardConfig } from "../ha/types";
+import { PTZ_MODES, type PtzMode } from "./config";
 
-const PTZ_LABELS: Record<string, string> = {
+const PTZ_LABELS = {
   auto: "Automatic (Reolink)",
   none: "Off",
   onvif: "ONVIF",
   amcrest: "Amcrest",
   foscam: "Foscam",
-};
+} satisfies Record<PtzMode, string>;
 
-const LABELS: Record<string, string> = {
-  views: "Views",
-  inset: "Show the next view in the corner",
-  show_name: "Show the name on the picture",
-  camera_view: "Camera view",
-  fit_mode: "Fit",
-  aspect_ratio: "Aspect ratio",
-};
+const LABELS = new Map([
+  ["views", "Views"],
+  ["inset", "Show the next view in the corner"],
+  ["show_name", "Show the name on the picture"],
+  ["camera_view", "Camera view"],
+  ["fit_mode", "Fit"],
+  ["aspect_ratio", "Aspect ratio"],
+]);
 
-const HELPERS: Record<string, string> = {
-  views:
+const HELPERS = new Map([
+  [
+    "views",
     "Each view is a camera entity, such as the wide and the telephoto lens of one camera. Pan, tilt and zoom are found automatically for Reolink; pick the integration for ONVIF, Amcrest or Foscam cameras that move.",
-  inset:
+  ],
+  [
+    "inset",
     "Plays the next view small in a corner. Select it, or press L, to swap.",
-  aspect_ratio: "Like 16:9 or 4:3.",
-};
+  ],
+  ["aspect_ratio", "Like 16:9 or 4:3."],
+]);
 
-/** The visual editor of the card, as a form the frontend renders. */
+// What the form can show: every view as an object, with PTZ as a mode
+const editableConfigStruct = looseObject({
+  views: optional(
+    array(
+      looseObject({
+        entity: string(),
+        ptz: optional(enums(PTZ_MODES)),
+      })
+    )
+  ),
+});
+
 export const cardConfigForm = {
   schema: [
     {
@@ -104,21 +135,9 @@ export const cardConfigForm = {
       ],
     },
   ],
-  computeLabel: (schema: { name: string }) => LABELS[schema.name],
-  computeHelper: (schema: { name: string }) => HELPERS[schema.name],
-  assertConfig: (config: Record<string, unknown>) => {
-    const views = config.views;
-    if (views !== undefined && !Array.isArray(views)) {
-      throw new Error("`views` is a list");
-    }
-    for (const view of (views as unknown[]) ?? []) {
-      if (typeof view !== "object" || view === null) {
-        throw new Error("Views written as entity ids can only be edited in YAML");
-      }
-      const ptz = (view as { ptz?: unknown }).ptz;
-      if (ptz !== undefined && typeof ptz !== "string") {
-        throw new Error("PTZ actions can only be edited in YAML");
-      }
-    }
+  computeLabel: (schema: { name: string }) => LABELS.get(schema.name),
+  computeHelper: (schema: { name: string }) => HELPERS.get(schema.name),
+  assertConfig: (config: LovelaceCardConfig) => {
+    assert(config, editableConfigStruct);
   },
 };

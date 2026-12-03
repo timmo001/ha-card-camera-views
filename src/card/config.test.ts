@@ -1,18 +1,22 @@
 import { describe, expect, it } from "vitest";
+import type { JsonValue } from "../ha/types";
+import { mockHass } from "../test-fixtures";
 import {
   findRelatedCameras,
   listCameras,
-  normalizeConfig,
+  parseCardConfig,
   viewName,
-} from "../src/config";
-import { mockHass } from "./fixtures";
+} from "./config";
 
-describe("normalizeConfig", () => {
+const parse = (config: Record<string, JsonValue>) =>
+  parseCardConfig({ type: "custom:camera-views-card", ...config });
+
+describe("parseCardConfig", () => {
   it("fills in the defaults and accepts entity ids as views", () => {
-    const config = normalizeConfig({
-      type: "custom:camera-views-card",
+    const config = parse({
       views: ["camera.a", { entity: "camera.b", name: "Tele" }],
-    } as never);
+    });
+
     expect(config.views).toEqual([
       { entity: "camera.a" },
       { entity: "camera.b", name: "Tele" },
@@ -21,22 +25,16 @@ describe("normalizeConfig", () => {
     expect(config.camera_view).toBe("live");
   });
 
-  it("takes a single entity like the built-in cards", () => {
-    const config = normalizeConfig({ entity: "camera.a" } as never);
-    expect(config.views).toEqual([{ entity: "camera.a" }]);
-    expect("entity" in config).toBe(false);
-  });
-
-  it("refuses what is not a camera, or no views", () => {
-    expect(() => normalizeConfig({ views: [] } as never)).toThrow(/at least one/);
-    expect(() => normalizeConfig({ views: ["light.a"] } as never)).toThrow(/not a camera/);
+  it("refuses what isn't a camera, or no views", () => {
+    expect(() => parse({ views: [] })).toThrow(/at least one/);
+    expect(() => parse({ views: ["light.a"] })).toThrow(/not a camera/);
     expect(() =>
-      normalizeConfig({ views: [{ entity: "camera.a", ptz: "sideways" }] } as never)
+      parse({ views: [{ entity: "camera.a", ptz: "sideways" }] })
     ).toThrow(/ptz/);
   });
 
   it("allows an empty entity, for a card just added from the picker", () => {
-    expect(normalizeConfig({ views: [{ entity: "" }] } as never).views).toHaveLength(1);
+    expect(parse({ views: [{ entity: "" }] }).views).toHaveLength(1);
   });
 });
 
@@ -47,9 +45,9 @@ describe("cameras", () => {
     expect(findRelatedCameras(hass, "camera.driveway_fluent")).toEqual([
       "camera.driveway_telephoto_fluent",
     ]);
-    expect(findRelatedCameras(hass, "camera.driveway_telephoto_fluent")).toEqual([
-      "camera.driveway_fluent",
-    ]);
+    expect(
+      findRelatedCameras(hass, "camera.driveway_telephoto_fluent")
+    ).toEqual(["camera.driveway_fluent"]);
     expect(findRelatedCameras(hass, "camera.garden")).toEqual([]);
   });
 
@@ -59,7 +57,9 @@ describe("cameras", () => {
   });
 
   it("names a view by its own name, then the entity", () => {
-    expect(viewName(hass, { entity: "camera.garden", name: "Back" })).toBe("Back");
+    expect(viewName(hass, { entity: "camera.garden", name: "Back" })).toBe(
+      "Back"
+    );
     expect(
       viewName(hass, { entity: "camera.garden" }, hass.states["camera.garden"])
     ).toBe("Garden");

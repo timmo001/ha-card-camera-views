@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { generateDashboard, resolveCameras } from "../src/strategy";
-import { mockHass } from "./fixtures";
+import { generateDashboard, resolveCameras } from "./strategy";
+import { mockHass } from "../test-fixtures";
 
 describe("camera dashboard", () => {
   const hass = mockHass();
 
   it("shows every camera once, with its other lenses as views", () => {
     const cameras = resolveCameras({}, hass);
-    expect(cameras.map((c) => c.views)).toEqual([
+    expect(cameras.map((camera) => camera.views)).toEqual([
       ["camera.driveway_clear"],
       ["camera.driveway_fluent", "camera.driveway_telephoto_fluent"],
       ["camera.garden"],
@@ -28,11 +28,14 @@ describe("camera dashboard", () => {
       },
       hass
     );
+
     const view = dashboard.views[0];
     expect(dashboard.title).toBe("Outside");
     expect(view.type).toBe("sections");
-    expect(view.sections.map((s) => ("column_span" in s ? s.column_span : undefined))).toEqual([2, 2, 2]);
-    expect(view.sections.map((s) => s.cards[0])).toEqual([
+    expect(view.sections.map((section) => section.column_span)).toEqual([
+      2, 2, 2,
+    ]);
+    expect(view.sections.map((section) => section.cards[0])).toEqual([
       {
         type: "custom:camera-views-card",
         views: [
@@ -50,7 +53,10 @@ describe("camera dashboard", () => {
       },
       {
         type: "custom:camera-views-card",
-        views: [{ entity: "camera.driveway_clear" }, { entity: "camera.garden" }],
+        views: [
+          { entity: "camera.driveway_clear" },
+          { entity: "camera.garden" },
+        ],
         grid_options: { columns: "full" },
       },
     ]);
@@ -61,6 +67,9 @@ describe("camera dashboard", () => {
       { type: "custom:camera-views" },
       { ...hass, states: {}, entities: {} }
     );
-    expect(dashboard.views[0].sections[0].cards[0]).toMatchObject({ type: "markdown" });
+
+    expect(dashboard.views[0].sections[0].cards[0]).toMatchObject({
+      type: "markdown",
+    });
   });
 });
