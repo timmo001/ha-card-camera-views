@@ -130,7 +130,7 @@ Go to **Settings** > **Dashboards**, select **Add dashboard** and pick **Cameras
 - **Cameras**: pick each camera and put them in order. Until you change the list, every camera is shown.
 - **Card**: the camera views card or the built-in picture card, for each camera.
 - **More views**: the other views of a camera on the camera views card. A camera's other lens is found for you.
-- **Camera size**: normal, up to three side by side, or large, two sections wide.
+- **Camera size**: normal, up to three side by side, or large, two side by side. On a narrower screen, fewer fit on a row.
 
 In YAML:
 

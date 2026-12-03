@@ -32,24 +32,25 @@ describe("camera dashboard", () => {
     const view = dashboard.views[0];
     expect(dashboard.title).toBe("Outside");
     expect(view.type).toBe("sections");
-    expect(view.sections.map((section) => section.column_span)).toEqual([
-      2, 2, 2,
-    ]);
-    expect(view.sections.map((section) => section.cards[0])).toEqual([
+    // One section three columns wide, with large cameras two to a row
+    expect(view.max_columns).toBe(3);
+    expect(view.sections).toHaveLength(1);
+    expect(view.sections[0].column_span).toBe(3);
+    expect(view.sections[0].cards).toEqual([
       {
         type: "custom:camera-views-card",
         views: [
           { entity: "camera.driveway_fluent" },
           { entity: "camera.driveway_telephoto_fluent" },
         ],
-        grid_options: { columns: "full" },
+        grid_options: { columns: 18 },
       },
       {
         type: "picture-entity",
         entity: "camera.garden",
         camera_view: "live",
         show_state: false,
-        grid_options: { columns: "full" },
+        grid_options: { columns: 18 },
       },
       {
         type: "custom:camera-views-card",
@@ -57,9 +58,20 @@ describe("camera dashboard", () => {
           { entity: "camera.driveway_clear" },
           { entity: "camera.garden" },
         ],
-        grid_options: { columns: "full" },
+        grid_options: { columns: 18 },
       },
     ]);
+  });
+
+  it("puts normal cameras three to a row", () => {
+    const dashboard = generateDashboard(
+      { type: "custom:camera-views", cameras: [{ entity: "camera.garden" }] },
+      hass
+    );
+
+    expect(dashboard.views[0].sections[0].cards[0]).toMatchObject({
+      grid_options: { columns: 12 },
+    });
   });
 
   it("says so when there are no cameras", () => {

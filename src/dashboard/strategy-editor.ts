@@ -159,7 +159,7 @@ export class CameraViewsStrategyEditor extends LitElement {
               Normal: up to three side by side
             </option>
             <option value="large" ?selected=${this._config.size === "large"}>
-              Large: two sections wide
+              Large: two side by side
             </option>
           </select>
         </label>

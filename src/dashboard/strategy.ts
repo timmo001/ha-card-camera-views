@@ -44,10 +44,20 @@ export interface ResolvedCamera {
   autoViews: boolean;
 }
 
+// The cameras share one section three columns wide, 36 grid columns, which
+// the frontend narrows to the columns that fit. A normal camera takes a third,
+// so three sit side by side; a large one takes half, so two do. On a narrower
+// screen each takes the whole width once it no longer fits.
+const SECTION_COLUMN_SPAN = 3;
+
+const CARD_COLUMNS = { normal: 12, large: 18 } as const;
+
+type CameraCardColumns = (typeof CARD_COLUMNS)[keyof typeof CARD_COLUMNS];
+
 type DashboardCardConfig =
   | PictureEntityCardConfig
   | (Pick<CameraViewsCardConfig, "type" | "views"> & {
-      grid_options: { columns: "full" };
+      grid_options: { columns: CameraCardColumns };
     });
 
 interface MarkdownCardConfig extends LovelaceCardConfig {
@@ -108,20 +118,22 @@ export const resolveCameras = (
   return result;
 };
 
-// The whole width of its section, which is two columns wide when large
-const cardForCamera = (camera: ResolvedCamera): DashboardCardConfig =>
+const cardForCamera = (
+  camera: ResolvedCamera,
+  columns: CameraCardColumns
+): DashboardCardConfig =>
   camera.card === "default"
     ? {
         type: "picture-entity",
         entity: camera.entity,
         camera_view: "live",
         show_state: false,
-        grid_options: { columns: "full" },
+        grid_options: { columns },
       }
     : {
         type: `custom:${CARD_TYPE}`,
         views: camera.views.map((entity) => ({ entity })),
-        grid_options: { columns: "full" },
+        grid_options: { columns },
       };
 
 export const generateDashboard = (
@@ -129,14 +141,16 @@ export const generateDashboard = (
   hass: HomeAssistant
 ) => {
   const cameras = resolveCameras(config, hass);
-  const columnSpan = config.size === "large" ? 2 : 1;
+  const columns = CARD_COLUMNS[config.size === "large" ? "large" : "normal"];
 
   const sections: DashboardSection[] = cameras.length
-    ? cameras.map((camera) => ({
-        type: "grid",
-        column_span: columnSpan,
-        cards: [cardForCamera(camera)],
-      }))
+    ? [
+        {
+          type: "grid",
+          column_span: SECTION_COLUMN_SPAN,
+          cards: cameras.map((camera) => cardForCamera(camera, columns)),
+        },
+      ]
     : [
         {
           type: "grid",
@@ -160,7 +174,7 @@ export const generateDashboard = (
         path: "cameras",
         icon: "mdi:cctv",
         type: "sections",
-        max_columns: columnSpan === 2 ? 4 : 3,
+        max_columns: SECTION_COLUMN_SPAN,
         sections,
       },
     ],
