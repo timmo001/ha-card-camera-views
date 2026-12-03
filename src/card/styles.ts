@@ -441,6 +441,10 @@ export const cardStyles = css`
     cursor: pointer;
   }
 
+  .menu button[role="menuitem"] {
+    padding: 0 12px;
+  }
+
   .menu button:hover {
     background: var(--cv-glass-hover);
   }

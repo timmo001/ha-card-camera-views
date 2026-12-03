@@ -24,6 +24,7 @@ import {
 import { html, LitElement, nothing, type PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import type {
@@ -428,24 +429,27 @@ export class CameraViewsCard extends LitElement {
         ? this._player(index, view)
         : nothing;
 
-    if (isMain) {
-      return html`<div class="slot main">${player}</div>`;
-    }
-
     const name = viewName(this.hass, view, stateObj);
 
+    // One template for the main view and the inset, so a swap only changes
+    // the slot's class and keeps its player where it is: moving a player
+    // restarts its stream
     return html`<div
-      class="slot inset"
-      role="button"
-      tabindex="0"
-      aria-label=${`Show ${name}`}
-      data-tip=${`Show ${name} (L)`}
-      data-tip-pos="end"
-      @click=${this._swap}
-      @keydown=${this._insetKeyDown}
+      class=${classMap({ slot: true, main: isMain, inset: isInset })}
+      role=${ifDefined(isInset ? "button" : undefined)}
+      tabindex=${ifDefined(isInset ? "0" : undefined)}
+      aria-label=${ifDefined(isInset ? `Show ${name}` : undefined)}
+      data-tip=${ifDefined(isInset ? `Show ${name} (L)` : undefined)}
+      data-tip-pos=${ifDefined(isInset ? "end" : undefined)}
+      @click=${isInset ? this._swap : nothing}
+      @keydown=${isInset ? this._insetKeyDown : nothing}
     >
       ${player}
-      <span class="inset-name" aria-hidden="true">${name}</span>
+      ${
+        isInset
+          ? html`<span class="inset-name" aria-hidden="true">${name}</span>`
+          : nothing
+      }
     </div>`;
   }
 
@@ -573,11 +577,21 @@ export class CameraViewsCard extends LitElement {
                 this._presetsOpen
                   ? html`<div class="menu" role="menu" aria-label="Presets">
                       ${presets.map(
+                        // Without a current preset, such as on Reolink,
+                        // which doesn't report it, there's nothing to tick
                         (preset) =>
                           html`<button
                             type="button"
-                            role="menuitemradio"
-                            aria-checked=${preset === current ? "true" : "false"}
+                            role=${
+                              current === undefined
+                                ? "menuitem"
+                                : "menuitemradio"
+                            }
+                            aria-checked=${ifDefined(
+                              current === undefined
+                                ? undefined
+                                : String(preset === current)
+                            )}
                             @click=${() => {
                               this._presetsOpen = false;
                               controller
@@ -585,9 +599,17 @@ export class CameraViewsCard extends LitElement {
                                 .catch(logError);
                             }}
                           >
-                            <span class="check"
-                              >${preset === current ? icon(mdiCheck) : nothing}</span
-                            >
+                            ${
+                              current === undefined
+                                ? nothing
+                                : html`<span class="check"
+                                    >${
+                                      preset === current
+                                        ? icon(mdiCheck)
+                                        : nothing
+                                    }</span
+                                  >`
+                            }
                             ${preset}
                           </button>`
                       )}

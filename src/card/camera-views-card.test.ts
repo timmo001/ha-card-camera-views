@@ -1,0 +1,82 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from "vitest";
+import type { HomeAssistant, LovelaceCardConfig } from "../ha/types";
+import { mockHass } from "../test-fixtures";
+import { CameraViewsCard, registerCard } from "./camera-views-card";
+
+// Stands in for the picture card, counting how often it leaves the page,
+// which is when a real one stops its stream
+class FakePlayer extends HTMLElement {
+  public hass?: HomeAssistant;
+
+  public disconnects = 0;
+
+  public setConfig() {}
+
+  public disconnectedCallback() {
+    this.disconnects++;
+  }
+}
+
+customElements.define("fake-player", FakePlayer);
+
+window.loadCardHelpers = () =>
+  Promise.resolve({ createCardElement: () => new FakePlayer() });
+
+registerCard();
+
+const renderCard = async () => {
+  const card = new CameraViewsCard();
+
+  const config: LovelaceCardConfig & { views: string[] } = {
+    type: "custom:camera-views-card",
+    views: ["camera.driveway_fluent", "camera.driveway_telephoto_fluent"],
+  };
+
+  card.hass = mockHass();
+  card.setConfig(config);
+  document.body.append(card);
+  await card.updateComplete;
+  // The players are made once the card helpers load
+  await window.loadCardHelpers?.();
+  await card.updateComplete;
+
+  return card;
+};
+
+const players = (card: CameraViewsCard) => [
+  ...(card.shadowRoot?.querySelectorAll("fake-player") ?? []),
+];
+
+describe("CameraViewsCard", () => {
+  it("keeps both players in place when the views swap", async () => {
+    const card = await renderCard();
+    const before = players(card);
+    const parents = before.map((player) => player.parentElement);
+
+    expect(before).toHaveLength(2);
+
+    const inset = card.shadowRoot?.querySelector(".slot.inset");
+
+    expect(inset).toBeInstanceOf(HTMLElement);
+
+    if (inset instanceof HTMLElement) {
+      inset.click();
+    }
+
+    await card.updateComplete;
+
+    const after = players(card);
+
+    expect(after).toEqual(before);
+    expect(after.map((player) => player.parentElement)).toEqual(parents);
+    expect(
+      before.map((player) =>
+        player instanceof FakePlayer ? player.disconnects : -1
+      )
+    ).toEqual([0, 0]);
+    // The telephoto lens is now the main view, the wide one the inset
+    expect(parents[1]?.classList.contains("main")).toBe(true);
+    expect(parents[0]?.classList.contains("inset")).toBe(true);
+  });
+});
