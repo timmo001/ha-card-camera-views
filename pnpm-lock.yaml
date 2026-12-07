@@ -189,11 +189,11 @@ importers:
         specifier: 7.4.47
         version: 7.4.47
       '@timmo001/groundwork-tokens':
-        specifier: 0.58.1
-        version: 0.58.1(redis@6.4.0)
+        specifier: 0.59.0
+        version: 0.59.0(redis@6.4.0)
       '@timmo001/groundwork-ui':
-        specifier: 0.58.1
-        version: 0.58.1
+        specifier: 0.59.0
+        version: 0.59.0
       home-assistant-js-websocket:
         specifier: 9.9.0
         version: 9.9.0
@@ -1263,12 +1263,12 @@ packages:
   '@tanstack/virtual-core@3.19.17':
     resolution: {integrity: sha512-oPqgWxdEaEVPdksi76yQ0IuLWA/mPv/ThES3pbTVicrnHOhDAYJMWOrigfPwgTZO0LrebMM/TEW8/VqZWpNCrw==}
 
-  '@timmo001/groundwork-tokens@0.58.1':
-    resolution: {integrity: sha512-boC/DnQTwZAy96mEKk2os8fQLxgdjLtITjEw+p7/8mOV05YjcCqVtd8el+XLpEjPcdKkv23e+PbStF0NARXhEA==}
+  '@timmo001/groundwork-tokens@0.59.0':
+    resolution: {integrity: sha512-Bl41uW+z0ly55M0eoW47GN7CW94lmOTpinfgPrFhsPurh4wC7tPm+wHeOG+zwQ4Vzpn26FHJ1jjCVh1OkF4ZsA==}
     hasBin: true
 
-  '@timmo001/groundwork-ui@0.58.1':
-    resolution: {integrity: sha512-yPpFWUKaf+ARvqzg7Ak5Ei0vtVFc7GDfZlbI/NIjWW1Ey25VQUvn6t9LvDyly0i4dWELLMxUGgAxsZfd42peLw==}
+  '@timmo001/groundwork-ui@0.59.0':
+    resolution: {integrity: sha512-0Ha7vSZzibGJaugR4/p+OthfSpD6fqOgZAfHJcbflSnVhLTjcYtCZ9IXZ6l/tdYmfFnc/h8FU9zXC/UW/0nEAw==}
 
   '@timmo001/oxlint-rules@0.7.1':
     resolution: {integrity: sha512-d4ZmZ03tWs4l0AKhrDWOaKayLC56HH0EtmhFb2GGMD1kOxN7Nkzo3p1wSNJFpJ06O9rj8TF7VJThYdpmTprxLg==}
@@ -2976,7 +2976,7 @@ snapshots:
 
   '@tanstack/virtual-core@3.19.17': {}
 
-  '@timmo001/groundwork-tokens@0.58.1(redis@6.4.0)':
+  '@timmo001/groundwork-tokens@0.59.0(redis@6.4.0)':
     dependencies:
       '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.4.0)
       '@types/culori': 4.0.1
@@ -2987,7 +2987,7 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@timmo001/groundwork-ui@0.58.1':
+  '@timmo001/groundwork-ui@0.59.0':
     dependencies:
       '@codemirror/lang-json': 6.0.2
       '@codemirror/language': 6.13.1
