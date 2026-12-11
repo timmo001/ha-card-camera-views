@@ -7,5 +7,5 @@ tools:
     reviewed: "20261125.5"
     review: Check src against the release. Cover window.loadCardHelpers and createCardElement, the picture-entity card's camera_view, fit_mode and aspect_ratio, getConfigForm with the object selector's multiple, reorder, label_field and fields, getGridOptions, getEntitySuggestion in window.customCards, and hass.formatEntityName and formatEntityState.
   - repo: home-assistant/core
-    reviewed: 2026.12.1
+    reviewed: 2026.12.2
     review: Check the PTZ integrations against the release's breaking changes. Cover Reolink's ptz_* and guard_go_to button entities, ptz_preset select and camera translation keys (sub, main, telephoto_*, *_lens_*, snapshots_*), onvif.ptz with ContinuousMove and continuous_duration, amcrest.ptz_control and foscam.ptz with travel_time. Raise homeassistant in hacs.json if the card starts needing the release.
