@@ -66,7 +66,9 @@ import {
 } from "./config";
 import { CARD_TYPE } from "./const";
 import { EDITOR_TYPE, registerEditor } from "./editor";
+import { watchPicture, type PictureWatch } from "./picture-state";
 import { resolvePtz, type PtzCommand, type PtzController } from "./ptz";
+import { registerSkeleton } from "./skeleton";
 import { cardStyles } from "./styles";
 
 type GwButton = HTMLElementTagNameMap["gw-button"];
@@ -187,6 +189,14 @@ export class CameraViewsCard extends LitElement {
   // One player per view, kept while the card lives, so a swap is instant
   private _players = new Map<string, LovelaceCard>();
 
+  // The views with a picture or a player's error to show, and whether it has
+  // faded in over its skeleton yet. The others on show are loading
+  @state() private _ready: ReadonlyMap<string, { arrived: boolean }> =
+    new Map();
+
+  // What tells when each view on show is ready, by its key
+  private _watches = new Map<string, PictureWatch & { picture: Element }>();
+
   private _ptz = new Map<string, PtzController | undefined>();
 
   private _ptzEntities?: HomeAssistant["entities"];
@@ -232,6 +242,7 @@ export class CameraViewsCard extends LitElement {
       old.aspect_ratio !== parsed.aspect_ratio
     ) {
       this._players.clear();
+      this._stopWatches();
       this._pictureViews.clear();
     }
 
@@ -260,6 +271,8 @@ export class CameraViewsCard extends LitElement {
     document.addEventListener("fullscreenchange", this._onFullscreenChange);
     document.addEventListener("visibilitychange", this._stopHeld);
     window.addEventListener("blur", this._stopHeld);
+    // Back on the page, the players start again and are watched again
+    this.requestUpdate();
   }
 
   public override disconnectedCallback(): void {
@@ -267,6 +280,7 @@ export class CameraViewsCard extends LitElement {
     this._stopHeld();
     this._stopHelpers?.();
     this._stopHelpers = undefined;
+    this._stopWatches();
     this._zoom = undefined;
     this._steering = undefined;
     document.removeEventListener("fullscreenchange", this._onFullscreenChange);
@@ -304,6 +318,7 @@ export class CameraViewsCard extends LitElement {
     }
 
     this._startHelpers();
+    this._watchPictures();
 
     // Each view keeps its own zoom; the one swapped away shows whole
     if (changedProperties.has("_active") && this._zoom) {
@@ -361,6 +376,83 @@ export class CameraViewsCard extends LitElement {
       zoom.stop();
       steering.stop();
     };
+  }
+
+  // Watch the views on show. One that's taken away loads again when it's back
+  private _watchPictures() {
+    if (!this.isConnected) {
+      return;
+    }
+
+    const pictures = new Map(
+      this._pictures(".picture[data-view]").map((picture) => [
+        picture.dataset.view ?? "",
+        picture,
+      ])
+    );
+
+    for (const [key, watch] of this._watches) {
+      if (pictures.get(key) !== watch.picture) {
+        watch.stop();
+        this._watches.delete(key);
+        this._setReady(key, false);
+      }
+    }
+
+    for (const [key, picture] of pictures) {
+      if (!this._watches.has(key)) {
+        const watch = watchPicture(picture, (ready) => {
+          this._setReady(key, ready);
+
+          if (ready) {
+            void this._finishArrival(key, picture);
+          }
+        });
+
+        this._watches.set(key, { ...watch, picture });
+      }
+    }
+  }
+
+  private _stopWatches() {
+    for (const watch of this._watches.values()) {
+      watch.stop();
+    }
+
+    this._watches.clear();
+    this._ready = new Map();
+  }
+
+  private _setReady(key: string, ready: boolean) {
+    if (this._ready.has(key) === ready) {
+      return;
+    }
+
+    const next = new Map(this._ready);
+
+    if (ready) {
+      next.set(key, { arrived: false });
+    } else {
+      next.delete(key);
+    }
+
+    this._ready = next;
+  }
+
+  // Take the skeleton away once the picture has faded in over it. This also
+  // settles when the fade is cut short or never runs, unlike `transitionend`
+  private async _finishArrival(key: string, picture: Element) {
+    const arrival = this._ready.get(key);
+
+    await this.updateComplete;
+    await Promise.allSettled(
+      picture.getAnimations().map((animation) => animation.finished)
+    );
+
+    // A reconnect may have started another arrival in the meantime
+    if (arrival && this._ready.get(key) === arrival) {
+      this._ready = new Map(this._ready).set(key, { arrived: true });
+    }
   }
 
   private _pictures(selector: string): HTMLElement[] {
@@ -454,7 +546,7 @@ export class CameraViewsCard extends LitElement {
       return player;
     }
 
-    // Waits for the helpers; the stage is already black
+    // Waits for the helpers, behind the skeleton
     if (window.loadCardHelpers) {
       return nothing;
     }
@@ -651,11 +743,11 @@ export class CameraViewsCard extends LitElement {
 
     const stateObj = this.hass.states[view.entity];
 
-    const player =
-      stateObj && stateObj.state !== "unavailable"
-        ? this._player(index, view)
-        : nothing;
-
+    const key = viewKey(view, index);
+    const available = stateObj && stateObj.state !== "unavailable";
+    const player = available ? this._player(index, view) : nothing;
+    const loading = available && !this._ready.has(key);
+    const loadingLabel = this.hass.localize?.("ui.common.loading") || "Loading";
     const name = viewName(this.hass, view, stateObj);
 
     const [vertical, horizontal] = (
@@ -675,12 +767,44 @@ export class CameraViewsCard extends LitElement {
       })}
       role=${ifDefined(isInset ? "button" : undefined)}
       tabindex=${ifDefined(isInset ? "0" : undefined)}
-      aria-label=${ifDefined(isInset ? `Show ${name}` : undefined)}
+      aria-label=${ifDefined(
+        isInset
+          ? // What's inside a button isn't read out, so its label says it
+            `Show ${name}${loading ? ` (${loadingLabel})` : ""}`
+          : undefined
+      )}
       title=${ifDefined(isInset ? `Show ${name} (L)` : undefined)}
       @click=${isInset ? this._swap : nothing}
       @keydown=${isInset ? this._insetKeyDown : nothing}
     >
-      <div class="picture">${player}</div>
+      ${
+        available && !this._ready.get(key)?.arrived
+          ? html`<div
+              class="skeleton"
+              role=${ifDefined(isMain && loading ? "progressbar" : undefined)}
+              aria-label=${ifDefined(
+                isMain && loading ? loadingLabel : undefined
+              )}
+            >
+              ${
+                // The frontend's own when it's there, so the wave also runs
+                // on through the other skeletons on the dashboard
+                customElements.get("ha-skeleton")
+                  ? html`<ha-skeleton></ha-skeleton>`
+                  : html`<camera-views-skeleton
+                      ?dark=${this.hass.themes?.darkMode}
+                    ></camera-views-skeleton>`
+              }
+            </div>`
+          : nothing
+      }
+      <div
+        class=${classMap({ picture: true, loading })}
+        data-view=${ifDefined(available ? key : undefined)}
+        aria-hidden=${ifDefined(loading ? "true" : undefined)}
+      >
+        ${player}
+      </div>
       ${
         isInset
           ? html`<span class="inset-name" aria-hidden="true">${name}</span>`
@@ -1174,6 +1298,7 @@ export class CameraViewsCard extends LitElement {
 
 export const registerCard = () => {
   registerEditor();
+  registerSkeleton();
 
   if (!customElements.get(CARD_TYPE)) {
     customElements.define(CARD_TYPE, CameraViewsCard);

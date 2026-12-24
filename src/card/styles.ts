@@ -70,7 +70,6 @@ export const cardStyles = css`
     --ha-card-border-radius: 0;
     --ha-card-border-width: 0;
     --ha-card-box-shadow: none;
-    --ha-card-background: #000;
     background: #000;
   }
 
@@ -89,6 +88,51 @@ export const cardStyles = css`
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  /* The picture fades in over its skeleton, and any black around it comes
+     with it. Positioned, so it stays on top once it's opaque */
+  .picture {
+    --ha-card-background: #000;
+    position: relative;
+    background: #000;
+    transition: opacity var(--ha-animation-duration-fast, 150ms) ease-out;
+  }
+
+  /* Still there and playing, so its stream starts, but not to be seen: the
+     player may have a spinner of its own */
+  .picture.loading {
+    opacity: 0;
+    transition: none;
+  }
+
+  .skeleton {
+    --ha-skeleton-border-radius: 0;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* It fades in from the card's background, as in the frontend's own cards,
+     not from the black of the stage: the background clears from over it */
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+    animation: skeleton-in 300ms ease-in both;
+  }
+
+  @keyframes skeleton-in {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .picture {
+      transition: none;
+    }
   }
 
   /* The picture takes the presses, so a drag never picks up the image */

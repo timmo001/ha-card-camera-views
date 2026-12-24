@@ -45,6 +45,8 @@ export interface HomeAssistant {
   formatEntityState(stateObj: HassEntity, state?: string): string;
   /** Newer than the oldest release the card supports, so it may be missing. */
   formatEntityName?(stateObj: HassEntity): string;
+  localize?(key: string): string;
+  themes?: { darkMode?: boolean };
 }
 
 export interface LovelaceCardConfig {
