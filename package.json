@@ -22,7 +22,7 @@
     "type": "git",
     "url": "https://github.com/timmo001/ha-card-camera-views"
   },
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.31.0",
   "license": "Apache-2.0",
   "dependencies": {
     "@mdi/js": "7.4.47",
