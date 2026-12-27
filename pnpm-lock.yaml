@@ -195,8 +195,8 @@ importers:
         specifier: 0.85.0
         version: 0.85.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@lezer/highlight@1.2.5)
       home-assistant-js-websocket:
-        specifier: 9.9.0
-        version: 9.9.0
+        specifier: 9.11.0
+        version: 9.11.0
       lit:
         specifier: 3.3.3
         version: 3.3.3
@@ -1618,8 +1618,8 @@ packages:
     resolution: {integrity: sha512-tFm+GaLBgo6o0awHnvHaNoraVo27qJ+2tZEtZ+cIa08hXbeitrxAJajLI05hsUy/2/YTKcUjQYzHe5mCcraLBw==}
     engines: {node: '>=20.0.0'}
 
-  home-assistant-js-websocket@9.9.0:
-    resolution: {integrity: sha512-HCWHJcaLoB+nnXFb67PHOCJ5Uc0+7NwjpJbM4fqoVYfiI3Ea9HRPl5QRChGUuuN7wzfPfCBed6xtIVC+HxPANA==}
+  home-assistant-js-websocket@9.11.0:
+    resolution: {integrity: sha512-LgLG7F44z16VNIjKR83aBcOnOwuCAHI1GXWRjyJRXdM7ZLP0UUtL9iOxx2wiVYFxLEma6FxRGqUvKMGqCsylbw==}
 
   import-meta-resolve@4.2.0:
     resolution: {integrity: sha512-Iqv2fzaTQN28s/FwZAoFq0ZSs/7hMAHJVX+w8PZl3cY19Pxk6jFFalxQoIfW2826i/fDLXv8IiEZRIT0lDuWcg==}
@@ -3290,7 +3290,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  home-assistant-js-websocket@9.9.0: {}
+  home-assistant-js-websocket@9.11.0: {}
 
   import-meta-resolve@4.2.0: {}
 
