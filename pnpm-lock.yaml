@@ -192,8 +192,8 @@ importers:
         specifier: 0.115.3
         version: 0.115.3(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)
       '@timmo001/groundwork-ui':
-        specifier: 0.115.0
-        version: 0.115.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)(@lezer/highlight@1.2.5)
+        specifier: 0.115.3
+        version: 0.115.3(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)(@lezer/highlight@1.2.5)
       home-assistant-js-websocket:
         specifier: 9.11.0
         version: 9.11.0
@@ -1166,8 +1166,8 @@ packages:
       '@effect/platform-node': ^4.2.1
       effect: ^4.2.1
 
-  '@timmo001/groundwork-ui@0.115.0':
-    resolution: {integrity: sha512-tzMK5Bh3420XMfh/x4bkZXHYovNqSHk3cU7D897Y9su4ub33rpwINg40qst/3F03P8PL6CtT/RtS6hzYJsMPkw==}
+  '@timmo001/groundwork-ui@0.115.3':
+    resolution: {integrity: sha512-b5kVcInKtgy5UY4zvip2HUkODAFtcsP8ePjUs6AA2D3ztfiiUJokkZCT3MoCMjigqjurf8rQZ1clvix7JuYeew==}
     peerDependencies:
       '@codemirror/language': ^6.13.1
       '@codemirror/state': ^6.7.6
@@ -2844,7 +2844,7 @@ snapshots:
       culori: 4.0.2
       effect: 4.2.2
 
-  '@timmo001/groundwork-ui@0.115.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)(@lezer/highlight@1.2.5)':
+  '@timmo001/groundwork-ui@0.115.3(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)(@lezer/highlight@1.2.5)':
     dependencies:
       '@codemirror/lang-json': 6.0.2
       '@codemirror/language': 6.13.1
