@@ -28,12 +28,7 @@ A Home Assistant dashboard card (`custom:camera-views-card`) with several views 
 
 ## Rollout
 
-Once a change is reviewed and approved, it goes in without asking again.
-
-- Hand finished work over with `change-review-handoff`, but swap its next-steps question for an approval question, since approving here means commit and push. Approve in the review, or an approving reply in the Inbox or chat, both count.
-- On approval, commit the session's own changes to `main` through `dot git commit`, with a short imperative subject, leaving other sessions' work alone, then push. Notes on an approval are guidance: make the small, clear ones, rerun the checks and push without a second review.
-- Don't ask whether something needs a review or a push. Make a sensible call, then say what you did and why.
-- New branches, pull requests and releases still wait for the user to ask.
+- Changes go to `main` without a pull request, committed through `dot git commit` with a short imperative subject. Commit only the session's own changes, leaving other sessions' work alone.
 - CI runs Lint, Build, Test and HACS Validate from the shared workflows in `timmo001/workflows`, pinned to a tag. Renovate's config is read by Upkeep, which opens and lands dependency updates.
 - `tooling.yml` records the Core and frontend releases the card was last reviewed against. Upkeep's drift job hands a newer one to an agent with the review note there; set `reviewed` once it's reviewed.
 - A release is a published GitHub release. Bump `version` in `package.json` first. The Release workflow builds `camera-views-card.js` and attaches it. Don't hand-edit `dist/`.
