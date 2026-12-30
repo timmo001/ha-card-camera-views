@@ -2,7 +2,7 @@
 
 A Home Assistant camera card with more than one view of a camera, such as its wide and telephoto lenses. The other view plays small in a corner: select it, or press <kbd>L</kbd>, to swap them. Cameras that move get **Move**: drag the picture or hold the direction pad to pan and tilt, with zoom buttons, the home position and presets. Any view's picture zooms too, with a pinch or <kbd>Ctrl</kbd> and the wheel.
 
-The controls are translucent buttons over the picture, each with its name as a tooltip. They slide away when you're not using them and leave a handle to bring them back. The card follows your dashboard's theme. The card follows your dashboard's theme.
+The controls are translucent buttons over the picture, each with its name as a tooltip. They slide away when you're not using them and leave a handle to bring them back. The card follows your dashboard's theme.
 
 | Light                                                                                                                                                                                                                       | Dark                                                                                                                        |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
