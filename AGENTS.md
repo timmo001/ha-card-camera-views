@@ -1,6 +1,6 @@
 # Camera views card
 
-A Home Assistant dashboard card (`custom:camera-views-card`) with several views of a camera to swap between and pan, tilt and zoom controls. It's written in Lit and TypeScript and built into one module, `dist/camera-views-card.js`, which HACS and manual installs load.
+A Home Assistant dashboard card (`custom:camera-views-card`) with several views of a camera to swap between and pan, tilt and zoom controls. It's written in Lit and TypeScript and built into one module, `dist/camera-views-card.js`, which Marketplace and manual installs load.
 
 ## Layout
 
@@ -29,7 +29,7 @@ A Home Assistant dashboard card (`custom:camera-views-card`) with several views 
 ## Rollout
 
 - Changes go to `main` without a pull request, committed through `dot git commit` with a short imperative subject. Commit only the session's own changes, leaving other sessions' work alone.
-- CI runs Lint, Build, Test and HACS Validate from the shared workflows in `timmo001/workflows`, pinned to a tag. Renovate's config is read by Upkeep, which opens and lands dependency updates.
+- CI runs Lint, Build, Test and Marketplace Validate from the shared workflows in `timmo001/workflows`, pinned to a tag. Renovate's config is read by Upkeep, which opens and lands dependency updates.
 - `tooling.yml` records the Core and frontend releases the card was last reviewed against. Upkeep's drift job hands a newer one to an agent with the review note there; set `reviewed` once it's reviewed.
 - A release is a published GitHub release. Bump `version` in `package.json` first. The Release workflow builds `camera-views-card.js` and attaches it. Don't hand-edit `dist/`.
-- The README's install steps are what HACS users follow, so keep them accurate when install changes.
+- The README's install steps are what Marketplace users follow, so keep them accurate when install changes.
